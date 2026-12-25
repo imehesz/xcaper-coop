@@ -11,11 +11,28 @@ return {
 	},
 	-- Left to right around the lobby. Angle: degrees from the back wall.
 	Rooms = {
-		{ Id = "NeonLab", Name = "NEON LAB", Tagline = "Think and remember", Angle = -75, Color = RGB(70, 225, 255), Ready = false },
+		{ Id = "NeonLab", Name = "NEON LAB", Tagline = "Think and remember", Angle = -75, Color = RGB(70, 225, 255), Ready = true },
 		{ Id = "PharaohTomb", Name = "PHARAOH TOMB", Tagline = "Bend the light", Angle = -45, Color = RGB(255, 205, 80), Ready = false },
 		{ Id = "HauntedMansion", Name = "HAUNTED MANSION", Tagline = "What do YOU see?", Angle = -15, Color = RGB(200, 110, 255), Ready = false },
 		{ Id = "Submarine", Name = "SUBMARINE", Tagline = "Beat the water", Angle = 15, Color = RGB(255, 125, 70), Ready = false },
 		{ Id = "ToyFactory", Name = "TOY FACTORY", Tagline = "Build it together", Angle = 45, Color = RGB(125, 235, 90), Ready = false },
 		{ Id = "SpaceStation", Name = "SPACE STATION", Tagline = "Float and fix", Angle = 75, Color = RGB(120, 165, 255), Ready = false },
+	},
+	Lab = {
+		CountIn = 4, -- seconds between arriving and the clock starting
+		StragglerWait = 20, -- the clock stops this long after the first one out, at the latest
+		ReturnAfter = 12, -- seconds on the finish card before going back to the lobby
+		-- Nine doorways. Only the Ready ones open, and only those get a lock on the big door.
+		Rooms = {
+			{ Name = "ARRIVAL", Hint = "The key is in one of the boxes. Bump into them!", Color = RGB(255, 110, 90), Ready = true },
+			{ Name = "SHAPES", Hint = "Carry each shape to its matching outline", Color = RGB(255, 205, 70), Ready = true },
+			{ Name = "THREE IN A ROW", Hint = "Step on X or O, then beat the computer", Color = RGB(90, 160, 255), Ready = true },
+			{ Name = "SPECTRUM", Hint = "", Color = RGB(255, 100, 230), Ready = false },
+			{ Name = "GLITCH", Hint = "", Color = RGB(110, 255, 120), Ready = false },
+			{ Name = "CHROMATIC", Hint = "", Color = RGB(190, 120, 255), Ready = false },
+			{ Name = "REFLECTION", Hint = "", Color = RGB(255, 160, 70), Ready = false },
+			{ Name = "SUDOKU", Hint = "", Color = RGB(90, 225, 235), Ready = false },
+			{ Name = "ALCHEMY", Hint = "", Color = RGB(255, 225, 90), Ready = false },
+		},
 	},
 }

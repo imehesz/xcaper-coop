@@ -1,0 +1,31 @@
+-- Inside a puzzle room the camera looks down at the whole room from a fixed angle.
+local RunService = game:GetService("RunService")
+local player = game:GetService("Players").LocalPlayer
+local LabCamera = {}
+local TILT, FOV = math.rad(56), 40
+
+function LabCamera.start()
+	local was
+	RunService:BindToRenderStep("LabCamera", Enum.RenderPriority.Camera.Value + 1, function()
+		local camera = workspace.CurrentCamera
+		local n, labs = player:GetAttribute("Room"), workspace:FindFirstChild("Labs")
+		local lab = n and labs and labs:FindFirstChild(player:GetAttribute("Lab") or "")
+		local room = lab and lab:FindFirstChild("Room" .. n)
+		if room then
+			local view = camera.ViewportSize
+			local half = math.tan(math.rad(FOV / 2))
+			local distance = math.max(90, 27 / (half * view.X / view.Y) + 24) -- narrow screens step back
+			local target = room:GetPivot().Position + Vector3.new(0, 0, -7)
+			camera.CameraType, camera.FieldOfView = Enum.CameraType.Scriptable, FOV
+			camera.CFrame = CFrame.lookAt(target + Vector3.new(0, math.sin(TILT), math.cos(TILT)) * distance, target)
+			camera.Focus = CFrame.new(target)
+		elseif was then
+			camera.CameraType, camera.FieldOfView = Enum.CameraType.Custom, 70
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if root then camera.CFrame = CFrame.lookAt(root.Position - root.CFrame.LookVector * 14 + Vector3.new(0, 6, 0), root.Position) end
+		end
+		was = room ~= nil
+	end)
+end
+
+return LabCamera

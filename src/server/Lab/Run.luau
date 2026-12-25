@@ -27,6 +27,9 @@ local ESCAPES = {
 			require(script.Parent.Space.Airlock),
 			require(script.Parent.Space.Drift),
 			require(script.Parent.Space.PowerLines),
+			require(script.Parent.Space.Belt),
+			require(script.Parent.Space.StarMap),
+			require(script.Parent.Space.CargoBay),
 		},
 	},
 }

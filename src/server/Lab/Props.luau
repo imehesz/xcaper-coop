@@ -3,12 +3,14 @@ local Build = require(game.ReplicatedStorage.Shared.Build)
 local V, C, A, RGB, rad = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB, math.rad
 local NEON = Enum.Material.Neon
 local CYAN = RGB(70, 230, 255)
-local Props = {}
+local Props = { LOADER = 40 } -- LOADER: degrees that turn the loader robot towards the board
+local INSTEAD = { Crystal = "Asteroid", Projector = "Dish", Loader = "Barrel" } -- until a model is in the place
 
 -- size: height in studs, or a Vector3 to stretch it. cf = the middle of the model.
 function Props.add(parent, name, size, cf, props)
 	local art = game.ServerStorage:FindFirstChild("Art")
-	local source = art and art:FindFirstChild("Space") and art.Space:FindFirstChild(name)
+	local space = art and art:FindFirstChild("Space")
+	local source = space and (space:FindFirstChild(name) or space:FindFirstChild(INSTEAD[name] or name))
 	local p
 	if source then
 		p = source:Clone()

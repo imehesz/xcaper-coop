@@ -1,6 +1,7 @@
 -- Everything that moves in the space station's hall: sockets, the airlock, the floating cat, the launch.
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local Belt = require(game.ReplicatedStorage.Shared.Belt)
 local Players = game:GetService("Players")
 local StationView = {}
 local GREEN, CYAN = Color3.fromRGB(80, 255, 120), Color3.fromRGB(70, 235, 255)
@@ -87,6 +88,16 @@ function StationView.setUp(lab)
 		local parent = not Players.LocalPlayer:GetAttribute("Room") and lab.Hall or nil -- not in the way of the room camera
 		if outside.Parent ~= parent then outside.Parent = parent end
 		cat:PivotTo(home * CFrame.new(math.sin(t * 0.4) * 3.4, math.sin(t * 0.9) * 0.6, 0) * CFrame.Angles(math.sin(t * 0.7) * 0.2, math.sin(t * 0.4) * 0.6, math.sin(t * 0.5) * 0.35))
+		local n = Players.LocalPlayer:GetAttribute("Room")
+		local room = n and lab:FindFirstChild("Room" .. n)
+		for _, rock in room and room:GetChildren() or {} do -- the asteroid belt
+			local speed, full = rock:GetAttribute("Speed"), rock:GetAttribute("Full")
+			if not speed or not full then continue end
+			local offset = rock:GetAttribute("Offset")
+			local x = Belt.x(speed, offset, t)
+			rock.Size = full * math.max(0.01, Belt.scale(x))
+			rock.CFrame = room:GetPivot() * CFrame.new(rock:GetAttribute("At") + Vector3.new(x, 0, 0)) * CFrame.Angles(t * 0.7 + offset, t * 0.4, -speed * t * 0.12)
+		end
 		for rock, cf in rocks do rock.CFrame = cf * CFrame.Angles(t * 0.05, t * 0.08, 0) end
 		if lab:GetAttribute("Time") then
 			if not launched then

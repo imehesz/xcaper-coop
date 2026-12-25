@@ -3,6 +3,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Config = require(game.ReplicatedStorage.Shared.Config)
 local player = game:GetService("Players").LocalPlayer
+local StationView = require(script.Parent.StationView)
 local LabView = {}
 local GREEN = Color3.fromRGB(80, 255, 120)
 
@@ -15,6 +16,8 @@ end
 function LabView.elapsed(lab, now)
 	return lab:GetAttribute("Time") or now - (lab:GetAttribute("StartAt") or now) + (lab:GetAttribute("Penalty") or 0)
 end
+
+function LabView.config(lab) return Config.Escapes[lab:GetAttribute("Escape")] end
 
 function LabView.current()
 	local labs = workspace:FindFirstChild("Labs")
@@ -64,28 +67,32 @@ local function openVault(lab)
 end
 
 local function setUp(lab)
+	local rooms = LabView.config(lab).Rooms
+	local style = lab:GetAttribute("Escape") == "SpaceStation" and StationView or { openLock = openLock, openExit = openVault }
 	local hall = lab:WaitForChild("Hall")
 	hall:WaitForChild("Exit")
 	hall:WaitForChild("Clock"):WaitForChild("SurfaceGui"):WaitForChild("Text")
 	local done, opened = {}, false
+	local animate = style.setUp and style.setUp(lab)
 	return function(t)
 		hall.Clock.SurfaceGui.Text.Text = LabView.clock(LabView.elapsed(lab, t))
-		for n, room in Config.Lab.Rooms do
+		for n, room in rooms do
 			if room.Ready and not done[n] and lab:GetAttribute("Lock" .. n) then
 				done[n] = true
-				openLock(lab, n)
+				style.openLock(lab, n)
 			end
 		end
 		if lab:GetAttribute("Open") and not opened then
 			opened = true
-			task.delay(0.5, openVault, lab)
+			task.delay(0.5, style.openExit, lab)
 		end
+		if animate then animate(t) end
 		-- resting keys float and turn. A carried key is unanchored: moving it would drag its carrier along.
-		for n in Config.Lab.Rooms do
+		for n in rooms do
 			local room = lab:FindFirstChild("Room" .. n)
 			local key = room and room:FindFirstChild("Key")
-			if key and key.Anchored then
-				key.CFrame = CFrame.new(key.Position.X, room:GetPivot().Y + 3.2 + math.sin(t * 2.5) * 0.4, key.Position.Z) * CFrame.Angles(0, t * 2 % (2 * math.pi), 0)
+			if key and key.Anchored and key:GetAttribute("Height") then
+				key.CFrame = CFrame.new(key.Position.X, key:GetAttribute("Height") + 0.2 + math.sin(t * 2.5) * 0.4, key.Position.Z) * CFrame.Angles(0, t * 2 % (2 * math.pi), 0)
 			end
 		end
 	end

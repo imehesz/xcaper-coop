@@ -3,19 +3,32 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Shared = game.ReplicatedStorage.Shared
 local Config = require(Shared.Config)
-local Build = require(Shared.Build)
-local World = require(script.Parent.World)
 local Items = require(script.Parent.Items)
-local LOGIC = {
-	require(script.Parent.Rooms.Arrival),
-	require(script.Parent.Rooms.Shapes),
-	require(script.Parent.Rooms.ThreeInRow),
-	require(script.Parent.Rooms.Spectrum),
-	require(script.Parent.Rooms.Glitch),
-	require(script.Parent.Rooms.Chromatic),
-	require(script.Parent.Rooms.Reflection),
-	require(script.Parent.Rooms.Sudoku),
-	require(script.Parent.Rooms.Alchemy),
+local Helmet = require(script.Parent.Helmet)
+-- One world (hall + room shells) and one list of room puzzles per escape, in door order.
+local ESCAPES = {
+	NeonLab = {
+		world = require(script.Parent.World),
+		logic = {
+			require(script.Parent.Rooms.Arrival),
+			require(script.Parent.Rooms.Shapes),
+			require(script.Parent.Rooms.ThreeInRow),
+			require(script.Parent.Rooms.Spectrum),
+			require(script.Parent.Rooms.Glitch),
+			require(script.Parent.Rooms.Chromatic),
+			require(script.Parent.Rooms.Reflection),
+			require(script.Parent.Rooms.Sudoku),
+			require(script.Parent.Rooms.Alchemy),
+		},
+	},
+	SpaceStation = {
+		world = require(script.Parent.Station),
+		logic = {
+			require(script.Parent.Space.Airlock),
+			require(script.Parent.Space.Drift),
+			require(script.Parent.Space.PowerLines),
+		},
+	},
 }
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local SETTINGS = Config.Lab
@@ -38,7 +51,8 @@ end
 
 function Run.of(player) return byPlayer[player] end
 
-function Run.start(team)
+function Run.start(team, id)
+	local escape = ESCAPES[id]
 	local slot = 1
 	while slots[slot] do slot += 1 end
 	slots[slot] = true
@@ -46,12 +60,13 @@ function Run.start(team)
 
 	local model = Instance.new("Model")
 	model.Name = "Lab" .. nextId
+	model:SetAttribute("Escape", id)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
 	local self = setmetatable({
-		slot = slot, model = model, items = Items.new(), players = {}, rooms = {}, keys = {}, locks = {}, connections = {},
+		escape = escape, config = Config.Escapes[id], slot = slot, model = model, items = Items.new(), players = {}, rooms = {}, keys = {}, locks = {}, connections = {},
 		rng = Random.new(), startAt = workspace:GetServerTimeNow() + SETTINGS.CountIn, state = "countin",
 	}, Run)
-	self.world = World.build(model, C(1500 + (slot - 1) * 700, 0, 0))
+	self.world = escape.world.build(model, C(1500 + (slot - 1) * 700, 0, 0))
 	for n, shell in self.world.rooms do
 		shell.seed = self.rng:NextInteger(1, 2 ^ 31 - 1)
 		self:fill(n)
@@ -95,10 +110,12 @@ function Run:fill(n)
 	room.say = function(message) shell.model:SetAttribute("Say", message) end
 	room.solve = function(at) -- at: where the key shows up, seen from the middle of the room
 		local home = shell.cf * C(at + V(0, 3, 0))
-		self.keys[n] = { root = Build.key(shell.model, "Key", home, tostring(n)), home = home, kind = "Key", lock = n }
+		self.keys[n] = { root = self.escape.world.item(shell.model, "Key", home, tostring(n)), home = home, kind = "Key", lock = n }
+		self.keys[n].root:SetAttribute("Height", home.Y) -- the client floats it around this
 		return self.keys[n]
 	end
-	self.rooms[n] = LOGIC[n].new(room)
+	room.back = function(player) self:enter(player, n) end -- to the door, for whoever fell
+	self.rooms[n] = self.escape.logic[n].new(room)
 end
 
 -- Somebody confirmed "start this room over": same puzzle, from the beginning. Everybody in it goes back to the door.
@@ -121,7 +138,7 @@ function Run:reset(player)
 	for other, otherState in self.players do
 		if otherState.room == n and rootOf(other) then self:enter(other, n) end
 	end
-	self:news(`{player.DisplayName} started {SETTINGS.Rooms[n].Name} over`)
+	self:news(`{player.DisplayName} started {self.config.Rooms[n].Name} over`)
 end
 
 function Run:news(message)
@@ -163,6 +180,7 @@ function Run:arrive(player)
 	player:SetAttribute("Hint", nil)
 	self:move(player, self.world.at * C((state.spot - 2.5) * 6, 3.2, 26))
 	root.Anchored = self.state == "countin"
+	if self.config.Helmets then Helmet.wear(player.Character) end
 end
 
 function Run:move(player, cf)
@@ -214,7 +232,7 @@ function Run:step(now)
 				self:move(player, portal * C(self.rng:NextNumber(-2, 2), 3.2, 9) * A(0, math.pi, 0))
 			else
 				local at = shell.cf:PointToObjectSpace(root.Position)
-				table.insert(inside[state.room], { player = player, pos = V(at.X, 0, at.Z) })
+				table.insert(inside[state.room], { player = player, pos = V(at.X, 0, at.Z), y = at.Y })
 			end
 		else
 			table.insert(hallFolk, { player = player, state = state, pos = self.world.at:PointToObjectSpace(root.Position) })
@@ -238,8 +256,8 @@ function Run:step(now)
 		if key and not key.holder and not self.locks[n] then
 			local at = self.world.rooms[n].cf:PointToObjectSpace(key.home.Position)
 			for _, p in inside[n] do
-				if (p.pos - V(at.X, 0, at.Z)).Magnitude < 3.6 and self.items:take(p.player, key) then
-					self:news(`{p.player.DisplayName} has key {n}!`)
+				if (p.pos - V(at.X, 0, at.Z)).Magnitude < 3.6 and math.abs(p.y - at.Y) < 6 and self.items:take(p.player, key) then
+					self:news(`{p.player.DisplayName} has {self.config.Thing} {n}!`)
 					self:closeButtons(n)
 					break
 				end
@@ -248,9 +266,10 @@ function Run:step(now)
 	end
 
 	-- keys go into the keyhole beside the big door
+	local world = self.escape.world
 	for _, p in hallFolk do
 		local key = self.items:holding(p.player)
-		if key and key.lock and Vector2.new(p.pos.X - World.KEYHOLE.X, p.pos.Z + World.HALL.Z / 2 - 7).Magnitude < 6 then
+		if key and key.lock and Vector2.new(p.pos.X - world.KEYHOLE.X, p.pos.Z + world.HALL.Z / 2 - 7).Magnitude < 6 then
 			self.locks[key.lock] = true -- used: nobody can pick it up again
 			task.spawn(self.useKey, self, p.player, key)
 		end
@@ -258,7 +277,7 @@ function Run:step(now)
 
 	if self.state == "open" then
 		for _, p in hallFolk do
-			if p.pos.Z < -World.HALL.Z / 2 - 8 then
+			if p.pos.Z < -world.HALL.Z / 2 - 8 then
 				p.state.out = true
 				self.firstOut = self.firstOut or now
 			end
@@ -275,19 +294,19 @@ function Run:step(now)
 	end
 end
 
--- The key slides into the keyhole and turns, then its lock opens.
+-- The key goes in, then its lock opens.
 function Run:useKey(player, key)
-	local hole = self.world.at * C(World.KEYHOLE + V(0, 0.7, 0)) * A(0, -math.pi / 2, 0) -- tip towards the wall
 	key.root.Name = "UsedKey" -- the client only floats things called "Key"
-	self.items:release(player, hole * C(5, 0, 0))
-	local function glide(seconds, cf)
+	self.items:release(player, key.root.CFrame)
+	self.escape.world.plug(self.world.at, key.lock, function(seconds, cf)
+		if seconds == 0 then
+			key.root.CFrame = cf
+			return
+		end
 		local tween = TweenService:Create(key.root, TweenInfo.new(seconds, Enum.EasingStyle.Quad), { CFrame = cf })
 		tween:Play()
 		tween.Completed:Wait()
-	end
-	glide(0.4, hole * C(1.4, 0, 0))
-	glide(0.35, hole * C(1.4, 0, 0) * A(math.pi / 2, 0, 0))
-	task.wait(0.15)
+	end)
 	if self.state == "gone" then return end
 	key.root:Destroy()
 	self.opened = (self.opened or 0) + 1
@@ -295,10 +314,10 @@ function Run:useKey(player, key)
 	local total = 0
 	for _ in self.locks do total += 1 end
 	if self.opened < total then
-		self:news(`{player.DisplayName} opened lock {key.lock}!`)
+		self:news(`{player.DisplayName} {self.config.Text.Used} {key.lock}!`)
 		return
 	end
-	self:news("THE BIG DOOR IS OPEN! GET OUT!")
+	self:news(self.config.Text.Open)
 	self.state = "open"
 	self.model:SetAttribute("Open", true)
 	task.wait(2.3) -- until it has swung open
@@ -312,6 +331,7 @@ function Run:leave(player)
 	self.items:release(player)
 	self.players[player], byPlayer[player] = nil, nil
 	for _, name in { "Lab", "Room", "Hint", "Carry" } do player:SetAttribute(name, nil) end
+	Helmet.off(player.Character)
 	local root = rootOf(player)
 	if root and player.Parent then
 		root.Anchored = false

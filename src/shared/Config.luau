@@ -16,24 +16,63 @@ return {
 		{ Id = "HauntedMansion", Name = "HAUNTED MANSION", Tagline = "What do YOU see?", Angle = -15, Color = RGB(200, 110, 255), Ready = false },
 		{ Id = "Submarine", Name = "SUBMARINE", Tagline = "Beat the water", Angle = 15, Color = RGB(255, 125, 70), Ready = false },
 		{ Id = "ToyFactory", Name = "TOY FACTORY", Tagline = "Build it together", Angle = 45, Color = RGB(125, 235, 90), Ready = false },
-		{ Id = "SpaceStation", Name = "SPACE STATION", Tagline = "Float and fix", Angle = 75, Color = RGB(120, 165, 255), Ready = false },
+		{ Id = "SpaceStation", Name = "SPACE STATION", Tagline = "Float and fix", Angle = 75, Color = RGB(120, 165, 255), Ready = true },
 	},
 	Lab = {
 		CountIn = 4, -- seconds between arriving and the clock starting
 		StragglerWait = 20, -- the clock stops this long after the first one out, at the latest
 		HelpCost = 30, -- seconds added to the clock for one room's hint
 		ReturnAfter = 12, -- seconds on the finish card before going back to the lobby
-		-- Nine doorways. Only the Ready ones open and get a lock on the big door.
-		Rooms = {
-			{ Name = "ARRIVAL", Hint = "The key is in one of the boxes. Bump into them!", Color = RGB(255, 110, 90), Ready = true },
-			{ Name = "SHAPES", Hint = "Pick up each shape and carry it to its matching outline", Color = RGB(255, 205, 70), Ready = true },
-			{ Name = "THREE IN A ROW", Hint = "Step on X or O to pick your side. Then stand on tiles and get 3 in a row", Color = RGB(90, 160, 255), Ready = true },
-			{ Name = "SPECTRUM", Hint = "Step on PLAY and watch the colors. Carry paint to tiles 1 to 9 in the same order", Color = RGB(255, 100, 230), Ready = true },
-			{ Name = "GLITCH", Hint = "The walls are invisible! Wait for the flash, then walk around them to the key", Color = RGB(110, 255, 120), Ready = true },
-			{ Name = "CHROMATIC", Hint = "Stand by a column to turn it. All 4 beams must match the box before it changes", Color = RGB(190, 120, 255), Ready = true },
-			{ Name = "REFLECTION", Hint = "The line is a mirror. Carry each loose shape to where its twin's reflection would be", Color = RGB(255, 160, 70), Ready = true },
-			{ Name = "SUDOKU", Hint = "Stand on a tile to change it. Every row, column and 2x2 block needs all 4 colors", Color = RGB(90, 225, 235), Ready = true },
-			{ Name = "ALCHEMY", Hint = "Fill the tank with 4 green blocks. One machine makes copies, one turns red into green, one swaps a cat for a red block", Color = RGB(255, 225, 90), Ready = true },
+	},
+	-- One entry per playable door. Nine doorways each; only the Ready ones open and count for the way out.
+	Escapes = {
+		NeonLab = {
+			Thing = "key",
+			Text = {
+				Pick = "Pick a room and find its key",
+				Out = "Take the key out through the blue door",
+				Deliver = "Put the key in the keyhole by the big door!",
+				Run = "RUN through the big door!",
+				Used = "opened lock",
+				Open = "THE BIG DOOR IS OPEN! GET OUT!",
+				Won = "YOU ESCAPED!",
+			},
+			Rooms = {
+				{ Name = "ARRIVAL", Hint = "The key is in one of the boxes. Bump into them!", Color = RGB(255, 110, 90), Ready = true },
+				{ Name = "SHAPES", Hint = "Pick up each shape and carry it to its matching outline", Color = RGB(255, 205, 70), Ready = true },
+				{ Name = "THREE IN A ROW", Hint = "Step on X or O to pick your side. Then stand on tiles and get 3 in a row", Color = RGB(90, 160, 255), Ready = true },
+				{ Name = "SPECTRUM", Hint = "Step on PLAY and watch the colors. Carry paint to tiles 1 to 9 in the same order", Color = RGB(255, 100, 230), Ready = true },
+				{ Name = "GLITCH", Hint = "The walls are invisible! Wait for the flash, then walk around them to the key", Color = RGB(110, 255, 120), Ready = true },
+				{ Name = "CHROMATIC", Hint = "Stand by a column to turn it. All 4 beams must match the box before it changes", Color = RGB(190, 120, 255), Ready = true },
+				{ Name = "REFLECTION", Hint = "The line is a mirror. Carry each loose shape to where its twin's reflection would be", Color = RGB(255, 160, 70), Ready = true },
+				{ Name = "SUDOKU", Hint = "Stand on a tile to change it. Every row, column and 2x2 block needs all 4 colors", Color = RGB(90, 225, 235), Ready = true },
+				{ Name = "ALCHEMY", Hint = "Fill the tank with 4 green blocks. One machine makes copies, one turns red into green, one swaps a cat for a red block", Color = RGB(255, 225, 90), Ready = true },
+			},
+		},
+		SpaceStation = {
+			Thing = "power cell",
+			Helmets = true,
+			Text = {
+				Pick = "Pick a room and find its power cell",
+				Out = "Take the power cell out through the blue door",
+				Deliver = "Plug the power cell in next to the airlock!",
+				Run = "RUN to the escape pod!",
+				Used = "plugged in power cell",
+				Open = "THE POD HAS POWER! GET IN!",
+				Won = "LIFT OFF!",
+			},
+			-- Gravity and Jump (height in studs) change how you move inside that room.
+			Rooms = {
+				{ Name = "AIRLOCK", Hint = "Low gravity: you jump high and far. The round discs drop when you stand on them too long", Color = RGB(255, 120, 90), Ready = true, Gravity = 45, Jump = 7, Pit = true },
+				{ Name = "DRIFT", Hint = "On the ice you slide until something stops you. Come to a stop right on the glowing pad", Color = RGB(90, 200, 255), Ready = true },
+				{ Name = "POWER LINES", Hint = "Stand on a tile to turn it. Make one long pipe from the reactor to the machine on the right", Color = RGB(255, 200, 70), Ready = true },
+				{ Name = "ASTEROID BELT", Hint = "", Color = RGB(200, 140, 255), Ready = false },
+				{ Name = "STAR MAP", Hint = "", Color = RGB(255, 235, 130), Ready = false },
+				{ Name = "CARGO BAY", Hint = "", Color = RGB(255, 160, 80), Ready = false },
+				{ Name = "GRAVITY FLIP", Hint = "", Color = RGB(120, 160, 255), Ready = false },
+				{ Name = "SPACE GARDEN", Hint = "", Color = RGB(120, 240, 130), Ready = false },
+				{ Name = "ROBOT REPAIR", Hint = "", Color = RGB(255, 130, 190), Ready = false },
+			},
 		},
 	},
 }

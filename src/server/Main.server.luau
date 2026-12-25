@@ -19,7 +19,7 @@ local rooms = workspace:WaitForChild("Lobby"):WaitForChild("Rooms")
 -- A full team just finished its countdown. The escapes plug in here.
 local function launch(room, team)
 	task.wait(1.2) -- let the door open first
-	if room.Id == "NeonLab" then Run.start(team) end
+	Run.start(team, room.Id)
 end
 
 local pads = {}

@@ -1,5 +1,6 @@
 -- Inside a puzzle room the camera looks down at the whole room from a fixed angle.
 local RunService = game:GetService("RunService")
+local StationView = require(script.Parent.StationView)
 local player = game:GetService("Players").LocalPlayer
 local LabCamera = {}
 local TILT, FOV = math.rad(56), 40
@@ -19,6 +20,11 @@ function LabCamera.start()
 			camera.CameraType, camera.FieldOfView = Enum.CameraType.Scriptable, FOV
 			camera.CFrame = CFrame.lookAt(target + Vector3.new(0, math.sin(TILT), math.cos(TILT)) * distance, target)
 			camera.Focus = CFrame.new(target)
+		elseif player:GetAttribute("Lab") and StationView.target and StationView.target:IsDescendantOf(workspace) then -- lift off
+			room = StationView.target
+			camera.CameraType, camera.FieldOfView = Enum.CameraType.Scriptable, 70
+			camera.CFrame = CFrame.lookAt(StationView.camera.Position, room:GetPivot().Position + Vector3.new(0, 10, 0)) * CFrame.Angles(0, -0.62, 0) -- the pod flies left of the finish card
+			camera.Focus = room:GetPivot()
 		elseif was then
 			camera.CameraType, camera.FieldOfView = Enum.CameraType.Custom, 70
 			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")

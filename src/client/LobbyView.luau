@@ -57,15 +57,46 @@ local function setUpRoom(room, model)
 	end
 end
 
+-- A room that is not Ready: everything about its door is gray, dark and still.
+local function grayOut(model)
+	local function gray(o)
+		if o:IsA("BasePart") then
+			local c = o.Color
+			local shade = 0.22 + 0.38 * (c.R * 0.3 + c.G * 0.59 + c.B * 0.11)
+			o.Color = Color3.new(shade, shade, shade * 1.04)
+			if o.Material == Enum.Material.Neon or o.Material == Enum.Material.CorrodedMetal then o.Material = Enum.Material.SmoothPlastic end -- glow and rust have a color of their own
+			if o:HasTag("Flame") then o.Transparency = 1 end
+		elseif o:IsA("Light") or o:IsA("ParticleEmitter") then
+			o.Enabled = false
+		elseif o:IsA("TextLabel") then
+			o.TextColor3 = Color3.fromRGB(165, 168, 174)
+			if o.Name == "Tagline" then o.Text = "Coming soon" end
+			if o.Parent.Name == "Sign" and o.Name == "Text" then o.Text = "Not open yet" end
+		end
+	end
+	model.DescendantAdded:Connect(gray)
+	for _, o in model:GetDescendants() do gray(o) end
+end
+
 function LobbyView.start(lobby)
-	local updates = {}
+	local updates, closed = {}, {}
 	for _, room in Config.Rooms do
-		table.insert(updates, setUpRoom(room, lobby:WaitForChild("Rooms"):WaitForChild(room.Id)))
+		local model = lobby:WaitForChild("Rooms"):WaitForChild(room.Id)
+		if room.Ready then
+			table.insert(updates, setUpRoom(room, model))
+		else
+			table.insert(closed, model)
+			grayOut(model)
+		end
+	end
+	local function isClosed(o)
+		for _, model in closed do if o:IsDescendantOf(model) then return true end end
+		return false
 	end
 
 	local function tagged(tag, fn)
 		for _, o in CollectionService:GetTagged(tag) do
-			if o:IsDescendantOf(lobby) then table.insert(updates, fn(o)) end
+			if o:IsDescendantOf(lobby) and not isClosed(o) then table.insert(updates, fn(o)) end
 		end
 	end
 	tagged("Gear", function(gear)

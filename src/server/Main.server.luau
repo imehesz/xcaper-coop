@@ -16,16 +16,15 @@ end
 
 local rooms = workspace:WaitForChild("Lobby"):WaitForChild("Rooms")
 
--- A full team just finished its countdown. The escapes plug in here;
--- until a room is Ready, the door only opens to show its "coming soon" sign.
+-- A full team just finished its countdown. The escapes plug in here.
 local function launch(room, team)
-	if not room.Ready then return end
 	task.wait(1.2) -- let the door open first
 	if room.Id == "NeonLab" then Run.start(team) end
 end
 
 local pads = {}
 for _, room in Config.Rooms do
+	if not room.Ready then continue end -- gray door, dead pad (see LobbyView)
 	local model = rooms:WaitForChild(room.Id)
 	pads[room.Id] = { room = room, model = model, center = model:GetAttribute("PadCenter"), logic = Pads.new() }
 end

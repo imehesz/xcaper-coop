@@ -89,7 +89,7 @@ function ThreeInRow:step(now, players)
 			self.mine, self.theirs = button, button == "X" and "O" or "X"
 			self:clear()
 			self.phase = "yours"
-			self.room.say(`You are {button}. Stand on a tile!`)
+			self.room.say(`You are {button}`)
 		end
 		self.onButton[p.player] = button
 

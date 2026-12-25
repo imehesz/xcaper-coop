@@ -2,6 +2,7 @@
 local RunService = game:GetService("RunService")
 local Config = require(game.ReplicatedStorage.Shared.Config)
 local LabView = require(script.Parent.LabView)
+local HelpButton = require(script.Parent.HelpButton)
 local player = game:GetService("Players").LocalPlayer
 local LabUi = {}
 local INK, PALE, CYAN, GREEN, RED = Color3.fromRGB(12, 18, 36), Color3.fromRGB(233, 247, 255), Color3.fromRGB(70, 225, 255), Color3.fromRGB(80, 255, 120), Color3.fromRGB(255, 90, 90)
@@ -37,6 +38,7 @@ function LabUi.start()
 		end
 	end
 	local hint = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 60), Size = UDim2.new(0.9, 0, 0, 26) }, gui, 2)
+	local help = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 86), Size = UDim2.new(0.9, 0, 0, 50), TextSize = 20, TextColor3 = Color3.fromRGB(255, 225, 110), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top }, gui, 2)
 	local news = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.27), Size = UDim2.new(0.9, 0, 0, 44), TextSize = 32, TextColor3 = Color3.fromRGB(255, 225, 110) }, gui, 3)
 	local big = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(1, 0, 0, 150), TextSize = 130 }, gui, 5)
 
@@ -51,6 +53,8 @@ function LabUi.start()
 			sureUntil = os.clock() + 3
 		end
 	end)
+
+	HelpButton.start(gui)
 
 	local card = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(380, 190), BackgroundColor3 = INK, BackgroundTransparency = 0.08, Visible = false }, gui)
 	round(card, 22)
@@ -69,7 +73,7 @@ function LabUi.start()
 		end
 		local now = workspace:GetServerTimeNow()
 		local since, finish = now - (lab:GetAttribute("StartAt") or now), lab:GetAttribute("Time")
-		clock.Text = LabView.clock(finish or since)
+		clock.Text = LabView.clock(LabView.elapsed(lab, now))
 		local all = true
 		for n, box in locks do
 			local open = lab:GetAttribute("Lock" .. n) == true
@@ -80,11 +84,12 @@ function LabUi.start()
 
 		local n = player:GetAttribute("Room")
 		local waiting = lab:GetAttribute("Waiting")
+		local room = n and lab:FindFirstChild("Room" .. n)
+		help.Text = n and player:GetAttribute("Hint") == n and Config.Lab.Rooms[n].Hint or ""
 		if player:GetAttribute("Carry") == "Key" then
 			hint.Text = n and "Take the key out through the blue door" or "Put the key in the keyhole by the big door!"
 		elseif n then
-			local room = lab:FindFirstChild("Room" .. n)
-			hint.Text = room and room:GetAttribute("Say") or Config.Lab.Rooms[n].Hint
+			hint.Text = room and room:GetAttribute("Say") or Config.Lab.Rooms[n].Name -- the hint itself costs time
 		elseif all then
 			hint.Text = waiting and waiting > 0 and `Waiting for {waiting} more...` or "RUN through the big door!"
 		else
@@ -99,7 +104,7 @@ function LabUi.start()
 		card.Visible = finish ~= nil
 		if finish then
 			time.Text = LabView.clock(finish)
-			hint.Text, news.Text = "", ""
+			hint.Text, news.Text, help.Text = "", "", ""
 		end
 		local sure = os.clock() < sureUntil
 		back.Text, back.BackgroundColor3 = sure and "Tap to leave" or "Back to lobby", sure and Color3.fromRGB(190, 50, 60) or INK

@@ -10,6 +10,9 @@ local LOGIC = {
 	require(script.Parent.Rooms.Arrival),
 	require(script.Parent.Rooms.Shapes),
 	require(script.Parent.Rooms.ThreeInRow),
+	require(script.Parent.Rooms.Spectrum),
+	require(script.Parent.Rooms.Glitch),
+	require(script.Parent.Rooms.Chromatic),
 }
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local SETTINGS = Config.Lab
@@ -52,9 +55,11 @@ function Run.start(team)
 		room.solve = function(at) -- at: where the key shows up, seen from the middle of the room
 			local home = shell.cf * C(at + V(0, 3, 0))
 			self.keys[n] = { root = Build.key(shell.model, "Key", home, tostring(n)), home = home, kind = "Key", lock = n }
+			return self.keys[n]
 		end
 		self.rooms[n] = LOGIC[n].new(room)
 		self.locks[n] = false
+		shell.prompt.Triggered:Connect(function(player) self:help(player, n) end)
 	end
 	model:SetAttribute("StartAt", self.startAt)
 
@@ -91,12 +96,36 @@ function Run:news(message)
 	self.model:SetAttribute("NewsId", (self.model:GetAttribute("NewsId") or 0) + 1)
 end
 
+-- Solved: no more help needed, the button goes dark.
+function Run:closeHelp(n)
+	local prompt = self.world.rooms[n].prompt
+	prompt.Enabled = false
+	prompt.Parent.Color = Color3.fromRGB(96, 104, 124)
+	local ring = prompt.Parent.Parent.Ring
+	ring.Color, ring.Material = Color3.fromRGB(58, 70, 104), Enum.Material.SmoothPlastic
+end
+
+-- Somebody pressed the help button. Everybody in that room sees the hint until they walk out.
+-- The first time costs the team time; after that the hint of this room is free.
+function Run:help(player, n)
+	local state, prompt = self.players[player], self.world.rooms[n].prompt
+	if self.state ~= "running" or not state or state.room ~= n or not prompt.Enabled then return end
+	for other, otherState in self.players do
+		if otherState.room == n then other:SetAttribute("Hint", n) end
+	end
+	if prompt:GetAttribute("Paid") then return end
+	prompt:SetAttribute("Paid", true)
+	self.model:SetAttribute("Penalty", (self.model:GetAttribute("Penalty") or 0) + SETTINGS.HelpCost)
+	self:news(`{player.DisplayName} asked for help: +{SETTINGS.HelpCost} seconds`)
+end
+
 -- Put a player in the hall (first arrival, or after a respawn).
 function Run:arrive(player)
 	local state, root = self.players[player], rootOf(player)
 	if not root then return end
 	state.room = nil
 	player:SetAttribute("Room", nil)
+	player:SetAttribute("Hint", nil)
 	self:move(player, self.world.at * C((state.spot - 2.5) * 6, 3.2, 26))
 	root.Anchored = self.state == "countin"
 end
@@ -141,6 +170,7 @@ function Run:step(now)
 				local portal = self.world.portals[state.room]
 				state.room = nil
 				player:SetAttribute("Room", nil)
+				player:SetAttribute("Hint", nil)
 				self:move(player, portal * C(self.rng:NextNumber(-2, 2), 3.2, 9) * A(0, math.pi, 0))
 			else
 				local at = shell.cf:PointToObjectSpace(root.Position)
@@ -170,6 +200,7 @@ function Run:step(now)
 			for _, p in inside[n] do
 				if (p.pos - V(at.X, 0, at.Z)).Magnitude < 3.6 and self.items:take(p.player, key) then
 					self:news(`{p.player.DisplayName} has key {n}!`)
+					self:closeHelp(n)
 					break
 				end
 			end
@@ -197,7 +228,7 @@ function Run:step(now)
 		self.model:SetAttribute("Waiting", self.firstOut and waiting or nil)
 		if self.firstOut and (waiting == 0 or now > self.firstOut + SETTINGS.StragglerWait) then
 			self.state, self.closeAt = "done", now + SETTINGS.ReturnAfter
-			self.model:SetAttribute("Time", now - self.startAt)
+			self.model:SetAttribute("Time", now - self.startAt + (self.model:GetAttribute("Penalty") or 0))
 		end
 	elseif self.state == "done" and now >= self.closeAt then
 		self:close()
@@ -240,7 +271,7 @@ function Run:leave(player)
 	if byPlayer[player] ~= self then return end
 	self.items:release(player)
 	self.players[player], byPlayer[player] = nil, nil
-	for _, name in { "Lab", "Room", "Carry" } do player:SetAttribute(name, nil) end
+	for _, name in { "Lab", "Room", "Hint", "Carry" } do player:SetAttribute(name, nil) end
 	local root = rootOf(player)
 	if root and player.Parent then
 		root.Anchored = false

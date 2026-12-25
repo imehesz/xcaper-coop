@@ -21,15 +21,16 @@ return {
 	Lab = {
 		CountIn = 4, -- seconds between arriving and the clock starting
 		StragglerWait = 20, -- the clock stops this long after the first one out, at the latest
+		HelpCost = 30, -- seconds added to the clock for one room's hint
 		ReturnAfter = 12, -- seconds on the finish card before going back to the lobby
 		-- Nine doorways. Only the Ready ones open, and only those get a lock on the big door.
 		Rooms = {
 			{ Name = "ARRIVAL", Hint = "The key is in one of the boxes. Bump into them!", Color = RGB(255, 110, 90), Ready = true },
-			{ Name = "SHAPES", Hint = "Carry each shape to its matching outline", Color = RGB(255, 205, 70), Ready = true },
-			{ Name = "THREE IN A ROW", Hint = "Step on X or O, then beat the computer", Color = RGB(90, 160, 255), Ready = true },
-			{ Name = "SPECTRUM", Hint = "", Color = RGB(255, 100, 230), Ready = false },
-			{ Name = "GLITCH", Hint = "", Color = RGB(110, 255, 120), Ready = false },
-			{ Name = "CHROMATIC", Hint = "", Color = RGB(190, 120, 255), Ready = false },
+			{ Name = "SHAPES", Hint = "Pick up each shape and carry it to its matching outline", Color = RGB(255, 205, 70), Ready = true },
+			{ Name = "THREE IN A ROW", Hint = "Step on X or O to pick your side. Then stand on tiles and get 3 in a row", Color = RGB(90, 160, 255), Ready = true },
+			{ Name = "SPECTRUM", Hint = "Step on PLAY and watch the colors. Carry paint to tiles 1 to 9 in the same order", Color = RGB(255, 100, 230), Ready = true },
+			{ Name = "GLITCH", Hint = "The walls are invisible! Wait for the flash, then walk around them to the key", Color = RGB(110, 255, 120), Ready = true },
+			{ Name = "CHROMATIC", Hint = "Stand by a column to turn it. All 4 beams must match the box before it changes", Color = RGB(190, 120, 255), Ready = true },
 			{ Name = "REFLECTION", Hint = "", Color = RGB(255, 160, 70), Ready = false },
 			{ Name = "SUDOKU", Hint = "", Color = RGB(90, 225, 235), Ready = false },
 			{ Name = "ALCHEMY", Hint = "", Color = RGB(255, 225, 90), Ready = false },

@@ -44,6 +44,7 @@ local function hall(lab, at)
 		part(m, V(1, 3, HD * 2), at * C(s * (HW - 0.4), 1.5, 0), RGB(26, 34, 58))
 	end
 	part(m, V(HW * 2, HH, 3), at * C(0, HH / 2, HD + 1.5), RGB(44, 55, 88))
+	part(m, V(HW * 2 + 6, 2, HD * 2 + 6), at * C(0, HH + 1, 0), NAVY, nil, { Transparency = 1, Name = "Ceiling" }) -- nobody jumps out
 	-- back wall with the hole for the big door (22 wide, 24 high)
 	for _, s in { -1, 1 } do part(m, V(HW - 11, HH, 3), at * C(s * (HW + 11) / 2, HH / 2, -HD - 1.5), RGB(50, 62, 98)) end
 	part(m, V(22, HH - 24, 3), at * C(0, 24 + (HH - 24) / 2, -HD - 1.5), RGB(50, 62, 98))
@@ -112,7 +113,7 @@ local function hall(lab, at)
 	local locks, ready = model(m, "Locks"), {}
 	for n, room in Config.Lab.Rooms do if room.Ready then table.insert(ready, n) end end
 	for i, n in ready do
-		local cf = at * C((i - (#ready + 1) / 2) * 9.5, 30.8, -HD + 1.2)
+		local cf = at * C((i - (#ready + 1) / 2) * 9, 30.8, -HD + 1.2)
 		local lock = model(locks, "Lock" .. n)
 		local body = part(lock, V(5.6, 5, 2), cf, RGB(62, 70, 94), nil, { Name = "Body" })
 		part(lock, V(6.1, 5.5, 1.4), cf, RGB(255, 60, 60), NEON, { Name = "Glow" })
@@ -123,19 +124,31 @@ local function hall(lab, at)
 		shackle.WorldPivot = cf * C(-1.6, 2.4, 0)
 	end
 
-	part(m, V(20, 9, 0.8), at * C(-30, 27, -HD + 0.4), STEEL)
-	text(part(m, V(18.6, 7.6, 0.4), at * C(-30, 27, -HD + 0.8), RGB(10, 16, 30), nil, { Name = "Clock" }), "00:00", CYAN, 14)
-	text(part(m, V(26, 9, 0.4), at * C(31, 27, -HD + 0.3), NAVY, nil, { Transparency = 1 }), "Find the keys.\nOpen the locks.\nGET OUT!", RGB(200, 240, 255), 22)
+	part(m, V(20, 9, 0.8), at * C(-32, 19, -HD + 0.4), STEEL) -- below the locks: nine of them fill the wall
+	text(part(m, V(18.6, 7.6, 0.4), at * C(-32, 19, -HD + 0.8), RGB(10, 16, 30), nil, { Name = "Clock" }), "00:00", CYAN, 14)
+	text(part(m, V(26, 9, 0.4), at * C(33, 20.5, -HD + 0.3), NAVY, nil, { Transparency = 1 }), "Find the keys.\nOpen the locks.\nGET OUT!", RGB(200, 240, 255), 22)
 
-	-- the way out
+	-- the way out: a starry night
 	local out = model(m, "Exit")
-	local pale = RGB(214, 240, 255)
-	part(out, V(26, 2, 40), at * C(0, -1, -HD - 23), pale)
-	for _, s in { -1, 1 } do part(out, V(2, 26, 40), at * C(s * 13, 13, -HD - 23), pale) end
-	part(out, V(26, 2, 40), at * C(0, 26, -HD - 23), pale)
-	local last = part(out, V(24, 26, 1), at * C(0, 13, -HD - 42), RGB(150, 235, 190))
-	text(last, "YOU\nESCAPED!", RGB(10, 90, 60), 7)
-	Build.light(part(out, V(1, 1, 1), at * C(0, 14, -HD - 18), pale, nil, Build.GHOST), RGB(225, 245, 255), 40, 2)
+	local NIGHT, sky = RGB(5, 7, 18), Random.new(7)
+	part(out, V(26, 2, 40), at * C(0, -1, -HD - 23), RGB(16, 20, 38))
+	for _, s in { -1, 1 } do part(out, V(2, 26, 40), at * C(s * 13, 13, -HD - 23), NIGHT) end
+	part(out, V(26, 2, 40), at * C(0, 26, -HD - 23), NIGHT)
+	part(out, V(24, 26, 1), at * C(0, 13, -HD - 42), NIGHT)
+	local function star(x, y, z)
+		local size = sky:NextNumber(0.12, 0.34)
+		Build.blob(out, V(size, size, size), at * C(x, y, z), sky:NextNumber() < 0.25 and RGB(255, 225, 160) or RGB(225, 238, 255), NEON, Build.SOFT)
+	end
+	for _ = 1, 60 do star(sky:NextNumber(-11.5, 11.5), sky:NextNumber(1, 24.5), -HD - 41.4) end
+	for _ = 1, 25 do
+		star(-11.9, sky:NextNumber(2, 24), -HD - sky:NextNumber(5, 40))
+		star(11.9, sky:NextNumber(2, 24), -HD - sky:NextNumber(5, 40))
+		star(sky:NextNumber(-11.5, 11.5), 24.9, -HD - sky:NextNumber(5, 40))
+	end
+	Build.wheel(out, 3.6, 0.3, at * C(7.5, 21, -HD - 41.3), RGB(255, 236, 170), NEON, Build.SOFT) -- the moon
+	Build.wheel(out, 3.2, 0.3, at * C(6.6, 21.6, -HD - 41.1), NIGHT, nil, Build.SOFT)
+	text(part(out, V(21, 11, 0.1), at * C(0, 12, -HD - 40.8), NIGHT, nil, { Transparency = 1, CanCollide = false }), "YOU\nESCAPED!", RGB(110, 255, 150), 9)
+	Build.light(part(out, V(1, 1, 1), at * C(0, 14, -HD - 18), NIGHT, nil, Build.GHOST), RGB(190, 210, 255), 34, 0.8)
 
 	-- computers, run by the cat
 	local desk = at * C(30, 0, 40) * A(0, rad(205), 0)
@@ -178,10 +191,29 @@ local function roomShell(lab, n, cf)
 	part(shell, V(R * 2, 0.4, 0.3), cf * C(0, 15.6, -R + 0.1), color, NEON)
 	part(shell, V(R * 2 + 4, 24, 1), cf * C(0, 12, R + 0.5), NAVY, nil, { Transparency = 1 }) -- the open side
 	part(shell, V(R * 2, 0.4, 0.4), cf * C(0, 0.2, R - 0.2), color, NEON)
+	part(shell, V(R * 2 + 4, 2, R * 2 + 4), cf * C(0, 18, 0), NAVY, nil, { Transparency = 1, Name = "Ceiling" }) -- nobody jumps out
 	local door = cf * C(0, 0, -R)
 	doorway(shell, "Way out", door, CYAN, true)
+	-- the help button on the wall, left of the door: a shiny dome, leaning back so it reads from above
+	local help = Build.model(shell, "Help")
+	local wall = cf * C(-9.8, 4.6, -R)
+	local h = wall * C(0, 0, 2) * A(rad(-38), 0, 0)
+	part(help, V(3.4, 3.4, 3), wall * C(0, -0.4, 0.9), RGB(58, 70, 104))
+	Build.wheel(help, 6.8, 0.9, h, STEEL)
+	Build.wheel(help, 6.2, 0.4, h * C(0, 0, 0.4), RGB(255, 190, 40), NEON, { Name = "Ring" })
+	Build.wheel(help, 5.4, 0.5, h * C(0, 0, 0.45), RGB(26, 34, 58))
+	for i = 1, 6 do Build.blob(help, V(0.5, 0.5, 0.4), h * A(0, 0, i * math.pi / 3) * C(0, 3.22, 0.5), RGB(190, 202, 224)) end
+	local face = Build.blob(help, V(4.9, 4.9, 2.2), h * C(0, 0, 0.6), RGB(255, 200, 30), Enum.Material.Glass, { Name = "Face", Reflectance = 0.05 })
+	local mark = text(part(help, V(4.6, 4.6, 0.1), h * C(0, 0, 1.75), NAVY, nil, { Transparency = 1, CanCollide = false }), "?", RGB(255, 255, 255), 21)
+	local outline = Instance.new("UIStroke")
+	outline.Thickness, outline.Color, outline.Parent = 7, RGB(70, 40, 5), mark
+	for _, p in help:GetChildren() do p.CanCollide = false end -- not a step to jump from
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- drawn by the client, see HelpButton
+	prompt.HoldDuration, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = 0.8, 10, false
+	prompt.Parent = face
 	Build.light(part(shell, V(1, 1, 1), cf * C(0, 18, 0), color, nil, Build.GHOST), RGB(225, 238, 255), 46, 0.9)
-	return m, door
+	return m, door, prompt
 end
 
 function World.build(lab, at)
@@ -189,8 +221,8 @@ function World.build(lab, at)
 	local i = 0
 	for n in info.portals do
 		local cf = at * C((i % 3 - 1) * 100, 0, 220 + math.floor(i / 3) * 110)
-		local m, door = roomShell(lab, n, cf)
-		info.rooms[n] = { model = m, cf = cf, door = door }
+		local m, door, prompt = roomShell(lab, n, cf)
+		info.rooms[n] = { model = m, cf = cf, door = door, prompt = prompt }
 		i += 1
 	end
 	return info

@@ -11,6 +11,11 @@ function LabView.clock(seconds)
 	return string.format("%02d:%02d", seconds // 60, seconds % 60)
 end
 
+-- Seconds on the clock: running time plus what the hints cost.
+function LabView.elapsed(lab, now)
+	return lab:GetAttribute("Time") or now - (lab:GetAttribute("StartAt") or now) + (lab:GetAttribute("Penalty") or 0)
+end
+
 function LabView.current()
 	local labs = workspace:FindFirstChild("Labs")
 	return labs and labs:FindFirstChild(player:GetAttribute("Lab") or "")
@@ -64,8 +69,7 @@ local function setUp(lab)
 	hall:WaitForChild("Clock"):WaitForChild("SurfaceGui"):WaitForChild("Text")
 	local done, opened = {}, false
 	return function(t)
-		local start, finish = lab:GetAttribute("StartAt") or t, lab:GetAttribute("Time")
-		hall.Clock.SurfaceGui.Text.Text = LabView.clock(finish or t - start)
+		hall.Clock.SurfaceGui.Text.Text = LabView.clock(LabView.elapsed(lab, t))
 		for n, room in Config.Lab.Rooms do
 			if room.Ready and not done[n] and lab:GetAttribute("Lock" .. n) then
 				done[n] = true

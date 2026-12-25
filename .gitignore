@@ -1,0 +1,4 @@
+requirements/
+*.rbxl
+*.rbxlx
+*.lock

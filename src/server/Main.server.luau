@@ -1,0 +1,58 @@
+local Players = game:GetService("Players")
+local Config = require(game.ReplicatedStorage.Shared.Config)
+local Pads = require(script.Parent.Pads)
+
+local rooms = workspace:WaitForChild("Lobby"):WaitForChild("Rooms")
+
+-- A full team just finished its countdown. The escapes plug in here;
+-- until a room is Ready, the door only opens to show its "coming soon" sign.
+local function launch(room, team)
+	if not room.Ready then return end
+end
+
+local pads = {}
+for _, room in Config.Rooms do
+	local model = rooms:WaitForChild(room.Id)
+	pads[room.Id] = { room = room, model = model, center = model:GetAttribute("PadCenter"), logic = Pads.new() }
+end
+
+local function standingOn(pad)
+	local list = {}
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if root and humanoid and humanoid.Health > 0 then
+			local d = root.Position - pad.center
+			if math.abs(d.Y) < 9 and Vector2.new(d.X, d.Z).Magnitude <= Config.Team.PadRadius then
+				table.insert(list, player)
+			end
+		end
+	end
+	return list
+end
+
+-- Clients draw everything from these attributes, no remote events needed.
+while true do
+	local now = workspace:GetServerTimeNow()
+	local where, full = {}, {}
+	for id, pad in pads do
+		local standing = standingOn(pad)
+		local team = Pads.step(pad.logic, standing, now, Config.Team)
+		for _, p in pad.logic.members do where[p] = id end
+		if pad.logic.state == "Countdown" and #pad.logic.members >= Config.Team.Max then
+			for _, p in standing do
+				if where[p] ~= id then full[p] = id end
+			end
+		end
+		pad.model:SetAttribute("State", pad.logic.state)
+		pad.model:SetAttribute("Count", #pad.logic.members)
+		pad.model:SetAttribute("EndsAt", pad.logic.endsAt)
+		if team then task.spawn(launch, pad.room, team) end
+	end
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("Pad", where[player])
+		player:SetAttribute("PadFull", full[player])
+	end
+	task.wait(0.15)
+end

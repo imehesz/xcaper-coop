@@ -61,9 +61,16 @@ local function hall(lab, at)
 			local side = n <= 4 and 1 or -1
 			local x, z = side * -(HW - 9), cf.Z - at.Z
 			part(m, V(9, 0.12, 0.5), at * C(side * -(HW - 4.5), 0.08, z), room.Color, NEON, Build.SOFT)
-			part(m, V(0.5, 0.12, math.abs(z + 30 + n * 2)), at * C(x + n * 2 * side, 0.08, (z - 30 - n * 2) / 2), room.Color, NEON, Build.SOFT)
+			part(m, V(0.5, 0.12, math.abs(z + 30 + n * 1.6)), at * C(x + n * 2 * side, 0.08, (z - 30 - n * 1.6) / 2), room.Color, NEON, Build.SOFT)
 			part(m, V(n * 2, 0.12, 0.5), at * C(x + n * side, 0.08, z), room.Color, NEON, Build.SOFT)
-			part(m, V(math.abs(World.KEYHOLE.X - x - n * 2 * side), 0.12, 0.5), at * C((x + n * 2 * side + World.KEYHOLE.X) / 2, 0.08, -30 - n * 2), room.Color, NEON, Build.SOFT)
+			-- the right side runs straight into the ring; the left side passes in front of it, so it turns in
+			local from, to, lane = x + n * 2 * side, World.KEYHOLE.X, -30 - n * 1.6
+			if side == 1 then
+				to += 0.4 - n * 1.2
+				local stop = -HD + 8 -- under the ring
+				part(m, V(0.5, 0.12, lane - stop + 0.25), at * C(to, 0.08, (lane + 0.25 + stop) / 2), room.Color, NEON, Build.SOFT)
+			end
+			part(m, V(math.abs(to - from), 0.12, 0.5), at * C((from + to) / 2, 0.08, lane), room.Color, NEON, Build.SOFT)
 		end
 	end
 
@@ -151,7 +158,7 @@ local function hall(lab, at)
 	Build.light(part(out, V(1, 1, 1), at * C(0, 14, -HD - 18), NIGHT, nil, Build.GHOST), RGB(190, 210, 255), 34, 0.8)
 
 	-- computers, run by the cat
-	local desk = at * C(30, 0, 40) * A(0, rad(205), 0)
+	local desk = at * C(-22, 0, 41) * A(0, rad(165), 0)
 	for i = -1, 1 do
 		local c = desk * C(i * 7, 0, -math.abs(i) * -1.6) * A(0, rad(-i * 24), 0)
 		part(m, V(6.6, 4, 4), c * C(0, 2, 0), STEEL)
@@ -169,6 +176,36 @@ local function hall(lab, at)
 		cat.Parent = m
 	end
 	return portals
+end
+
+-- A button on a room wall: a shiny dome, leaning back so it reads from above. Returns its prompt.
+local function wallButton(shell, name, wall, sign, ppu, color, glow)
+	local b = Build.model(shell, name)
+	local h = wall * C(0, 0, 2) * A(rad(-38), 0, 0)
+	part(b, V(3.4, 3.4, 3), wall * C(0, -0.4, 0.9), RGB(58, 70, 104))
+	Build.wheel(b, 6.8, 0.9, h, STEEL)
+	Build.wheel(b, 6.2, 0.4, h * C(0, 0, 0.4), glow, NEON, { Name = "Ring" })
+	Build.wheel(b, 5.4, 0.5, h * C(0, 0, 0.45), RGB(26, 34, 58))
+	for i = 1, 6 do Build.blob(b, V(0.5, 0.5, 0.4), h * A(0, 0, i * math.pi / 3) * C(0, 3.22, 0.5), RGB(190, 202, 224)) end
+	local face = Build.blob(b, V(4.9, 4.9, 2.2), h * C(0, 0, 0.6), color, Enum.Material.Glass, { Name = "Face", Reflectance = 0.05 })
+	if sign then
+		local mark = text(part(b, V(4.6, 4.6, 0.1), h * C(0, 0, 1.75), NAVY, nil, { Transparency = 1, CanCollide = false }), sign, RGB(255, 255, 255), ppu)
+		local outline = Instance.new("UIStroke")
+		outline.Thickness, outline.Color, outline.Parent = 7, RGB(70, 40, 5), mark
+	else -- a round arrow (the font has none), dark one behind a white one
+		for i, tint in { RGB(80, 20, 10), RGB(255, 255, 255) } do
+			local fat, z = i == 1 and 0.35 or 0, 1.6 + i * 0.12
+			for k = 0, 9 do part(b, V(0.72, 0.5 + fat, 0.1), h * A(0, 0, rad(60 - k * 30)) * C(0, 1.3, z), tint) end
+			Build.triangle(b, 1.5 + fat * 1.6, 1.2 + fat * 1.6, 0.1, h * A(0, 0, rad(60)) * C(0.55, 1.3, z) * A(0, 0, rad(-90)), tint)
+		end
+	end
+	for _, p in b:GetChildren() do p.CanCollide = false end -- not a step to jump from
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = name
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- drawn by the client, see HelpButton
+	prompt.HoldDuration, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = 0.8, 9, false -- never both buttons at once
+	prompt.Parent = face
+	return prompt
 end
 
 -- An empty puzzle room. Its pivot is the middle of the floor; the way back is in the -Z wall.
@@ -194,26 +231,10 @@ local function roomShell(lab, n, cf)
 	part(shell, V(R * 2 + 4, 2, R * 2 + 4), cf * C(0, 18, 0), NAVY, nil, { Transparency = 1, Name = "Ceiling" }) -- nobody jumps out
 	local door = cf * C(0, 0, -R)
 	doorway(shell, "Way out", door, CYAN, true)
-	-- the help button on the wall, left of the door: a shiny dome, leaning back so it reads from above
-	local help = Build.model(shell, "Help")
-	local wall = cf * C(-9.8, 4.6, -R)
-	local h = wall * C(0, 0, 2) * A(rad(-38), 0, 0)
-	part(help, V(3.4, 3.4, 3), wall * C(0, -0.4, 0.9), RGB(58, 70, 104))
-	Build.wheel(help, 6.8, 0.9, h, STEEL)
-	Build.wheel(help, 6.2, 0.4, h * C(0, 0, 0.4), RGB(255, 190, 40), NEON, { Name = "Ring" })
-	Build.wheel(help, 5.4, 0.5, h * C(0, 0, 0.45), RGB(26, 34, 58))
-	for i = 1, 6 do Build.blob(help, V(0.5, 0.5, 0.4), h * A(0, 0, i * math.pi / 3) * C(0, 3.22, 0.5), RGB(190, 202, 224)) end
-	local face = Build.blob(help, V(4.9, 4.9, 2.2), h * C(0, 0, 0.6), RGB(255, 200, 30), Enum.Material.Glass, { Name = "Face", Reflectance = 0.05 })
-	local mark = text(part(help, V(4.6, 4.6, 0.1), h * C(0, 0, 1.75), NAVY, nil, { Transparency = 1, CanCollide = false }), "?", RGB(255, 255, 255), 21)
-	local outline = Instance.new("UIStroke")
-	outline.Thickness, outline.Color, outline.Parent = 7, RGB(70, 40, 5), mark
-	for _, p in help:GetChildren() do p.CanCollide = false end -- not a step to jump from
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Style = Enum.ProximityPromptStyle.Custom -- drawn by the client, see HelpButton
-	prompt.HoldDuration, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = 0.8, 10, false
-	prompt.Parent = face
+	local help = wallButton(shell, "Help", cf * C(-9.8, 4.6, -R), "?", 21, RGB(255, 200, 30), RGB(255, 190, 40))
+	local reset = wallButton(shell, "Reset", cf * C(9.8, 4.6, -R), nil, nil, RGB(255, 95, 70), RGB(255, 90, 60))
 	Build.light(part(shell, V(1, 1, 1), cf * C(0, 18, 0), color, nil, Build.GHOST), RGB(225, 238, 255), 46, 0.9)
-	return m, door, prompt
+	return m, door, help, reset
 end
 
 function World.build(lab, at)
@@ -221,8 +242,8 @@ function World.build(lab, at)
 	local i = 0
 	for n in info.portals do
 		local cf = at * C((i % 3 - 1) * 100, 0, 220 + math.floor(i / 3) * 110)
-		local m, door, prompt = roomShell(lab, n, cf)
-		info.rooms[n] = { model = m, cf = cf, door = door, prompt = prompt }
+		local m, door, help, reset = roomShell(lab, n, cf)
+		info.rooms[n] = { model = m, cf = cf, door = door, help = help, reset = reset }
 		i += 1
 	end
 	return info

@@ -2,12 +2,7 @@
 local Build = require(game.ReplicatedStorage.Shared.Build)
 local V, C, RGB = Vector3.new, CFrame.new, Color3.fromRGB
 
-local SHAPES = {
-	{ kind = "square", name = "square", color = RGB(235, 76, 76) },
-	{ kind = "circle", name = "circle", color = RGB(80, 140, 245) },
-	{ kind = "triangle", name = "triangle", color = RGB(240, 210, 70) },
-	{ kind = "cross", name = "cross", color = RGB(90, 215, 130) },
-}
+local SHAPES = require(script.Parent.Parent.Figures)
 local CORNERS = { V(-19, 0, -16), V(19, 0, -16), V(-19, 0, 19), V(19, 0, 19) }
 local TARGETS = { V(-16.5, 0, 2), V(-5.5, 0, 2), V(5.5, 0, 2), V(16.5, 0, 2) }
 

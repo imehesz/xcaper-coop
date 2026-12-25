@@ -23,7 +23,7 @@ return {
 		StragglerWait = 20, -- the clock stops this long after the first one out, at the latest
 		HelpCost = 30, -- seconds added to the clock for one room's hint
 		ReturnAfter = 12, -- seconds on the finish card before going back to the lobby
-		-- Nine doorways. Only the Ready ones open, and only those get a lock on the big door.
+		-- Nine doorways. Only the Ready ones open and get a lock on the big door.
 		Rooms = {
 			{ Name = "ARRIVAL", Hint = "The key is in one of the boxes. Bump into them!", Color = RGB(255, 110, 90), Ready = true },
 			{ Name = "SHAPES", Hint = "Pick up each shape and carry it to its matching outline", Color = RGB(255, 205, 70), Ready = true },
@@ -31,9 +31,9 @@ return {
 			{ Name = "SPECTRUM", Hint = "Step on PLAY and watch the colors. Carry paint to tiles 1 to 9 in the same order", Color = RGB(255, 100, 230), Ready = true },
 			{ Name = "GLITCH", Hint = "The walls are invisible! Wait for the flash, then walk around them to the key", Color = RGB(110, 255, 120), Ready = true },
 			{ Name = "CHROMATIC", Hint = "Stand by a column to turn it. All 4 beams must match the box before it changes", Color = RGB(190, 120, 255), Ready = true },
-			{ Name = "REFLECTION", Hint = "", Color = RGB(255, 160, 70), Ready = false },
-			{ Name = "SUDOKU", Hint = "", Color = RGB(90, 225, 235), Ready = false },
-			{ Name = "ALCHEMY", Hint = "", Color = RGB(255, 225, 90), Ready = false },
+			{ Name = "REFLECTION", Hint = "The line is a mirror. Carry each loose shape to where its twin's reflection would be", Color = RGB(255, 160, 70), Ready = true },
+			{ Name = "SUDOKU", Hint = "Stand on a tile to change it. Every row, column and 2x2 block needs all 4 colors", Color = RGB(90, 225, 235), Ready = true },
+			{ Name = "ALCHEMY", Hint = "Fill the tank with 4 green blocks. One machine makes copies, one turns red into green, one swaps a cat for a red block", Color = RGB(255, 225, 90), Ready = true },
 		},
 	},
 }

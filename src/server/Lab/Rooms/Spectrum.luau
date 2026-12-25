@@ -17,10 +17,10 @@ function Spectrum.new(room)
 	local self = setmetatable({ room = room, tiles = {}, sequence = {}, brushes = {}, on = {}, onPlay = {} }, Spectrum)
 	for i = 1, 9 do self.sequence[i] = room.rng:NextInteger(1, #Palette) end
 
-	-- the screen leans back, so it reads from above
-	local screen = room.cf * C(15, 4.6, -18.5) * A(math.rad(-50), 0, 0)
-	Build.part(room.model, V(12, 9.6, 0.6), screen * C(0, 0, -0.4), RGB(104, 116, 142))
-	self.screen = Build.part(room.model, V(11, 8.6, 0.3), screen, INK, nil, { Name = "Screen" })
+	-- the screen leans back, so it reads from above; it leaves room for the reset button
+	local screen = room.cf * C(19.2, 4.6, -18.5) * A(math.rad(-50), 0, 0)
+	Build.part(room.model, V(9.4, 9.6, 0.6), screen * C(0, 0, -0.4), RGB(104, 116, 142))
+	self.screen = Build.part(room.model, V(8.4, 8.6, 0.3), screen, INK, nil, { Name = "Screen" })
 	self.screenText = Build.text(self.screen, "?", PALE, 14)
 
 	Build.disc(room.model, 7.6, 0.4, room.cf * C(PLAY + V(0, 0.2, 0)), RGB(90, 235, 130), NEON)

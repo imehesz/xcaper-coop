@@ -29,6 +29,7 @@ function LabUi.start()
 	round(bar, 16)
 	make("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 10) }, bar)
 	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, bar)
+	local fit = make("UIScale", {}, bar)
 	local clock = label({ Size = UDim2.fromOffset(96, 40), TextSize = 32, TextColor3 = CYAN }, bar)
 	local locks = {}
 	for n, room in Config.Lab.Rooms do
@@ -37,6 +38,13 @@ function LabUi.start()
 			round(locks[n], 9)
 		end
 	end
+	local chips = 0
+	for _ in locks do chips += 1 end
+	local function resize() -- narrow phones: stay clear of the "Back to lobby" button
+		fit.Scale = math.clamp((gui.AbsoluteSize.X - 330) / (130 + 42 * chips), 0.6, 1)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
+	resize()
 	local hint = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 60), Size = UDim2.new(0.9, 0, 0, 26) }, gui, 2)
 	local help = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 86), Size = UDim2.new(0.9, 0, 0, 50), TextSize = 20, TextColor3 = Color3.fromRGB(255, 225, 110), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top }, gui, 2)
 	local news = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.27), Size = UDim2.new(0.9, 0, 0, 44), TextSize = 32, TextColor3 = Color3.fromRGB(255, 225, 110) }, gui, 3)

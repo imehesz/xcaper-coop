@@ -3,13 +3,16 @@ local Config = require(game.ReplicatedStorage.Shared.Config)
 local Pads = require(script.Parent.Pads)
 local Run = require(script.Parent.Lab.Run)
 
-local leave = Instance.new("RemoteEvent") -- the "Back to lobby" button
-leave.Name = "LeaveRun"
-leave.Parent = game.ReplicatedStorage
-leave.OnServerEvent:Connect(function(player)
-	local run = Run.of(player)
-	if run then run:leave(player) end
-end)
+-- What players can ask for during a run: "Back to lobby" and "start this room over".
+for name, method in { LeaveRun = "leave", ResetRoom = "reset" } do
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = name
+	remote.Parent = game.ReplicatedStorage
+	remote.OnServerEvent:Connect(function(player)
+		local run = Run.of(player)
+		if run then run[method](run, player) end
+	end)
+end
 
 local rooms = workspace:WaitForChild("Lobby"):WaitForChild("Rooms")
 

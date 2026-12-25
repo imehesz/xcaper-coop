@@ -13,6 +13,9 @@ local LOGIC = {
 	require(script.Parent.Rooms.Spectrum),
 	require(script.Parent.Rooms.Glitch),
 	require(script.Parent.Rooms.Chromatic),
+	require(script.Parent.Rooms.Reflection),
+	require(script.Parent.Rooms.Sudoku),
+	require(script.Parent.Rooms.Alchemy),
 }
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local SETTINGS = Config.Lab
@@ -50,16 +53,10 @@ function Run.start(team)
 	}, Run)
 	self.world = World.build(model, C(1500 + (slot - 1) * 700, 0, 0))
 	for n, shell in self.world.rooms do
-		local room = { model = shell.model, cf = shell.cf, rng = Random.new(self.rng:NextInteger(1, 2 ^ 31 - 1)), items = self.items }
-		room.say = function(message) shell.model:SetAttribute("Say", message) end
-		room.solve = function(at) -- at: where the key shows up, seen from the middle of the room
-			local home = shell.cf * C(at + V(0, 3, 0))
-			self.keys[n] = { root = Build.key(shell.model, "Key", home, tostring(n)), home = home, kind = "Key", lock = n }
-			return self.keys[n]
-		end
-		self.rooms[n] = LOGIC[n].new(room)
+		shell.seed = self.rng:NextInteger(1, 2 ^ 31 - 1)
+		self:fill(n)
 		self.locks[n] = false
-		shell.prompt.Triggered:Connect(function(player) self:help(player, n) end)
+		shell.help.Triggered:Connect(function(player) self:help(player, n) end)
 	end
 	model:SetAttribute("StartAt", self.startAt)
 
@@ -91,24 +88,62 @@ function Run.start(team)
 	return self
 end
 
+-- Put the puzzle into room n. The same seed gives the same puzzle again.
+function Run:fill(n)
+	local shell = self.world.rooms[n]
+	local room = { model = shell.model, cf = shell.cf, rng = Random.new(shell.seed), items = self.items }
+	room.say = function(message) shell.model:SetAttribute("Say", message) end
+	room.solve = function(at) -- at: where the key shows up, seen from the middle of the room
+		local home = shell.cf * C(at + V(0, 3, 0))
+		self.keys[n] = { root = Build.key(shell.model, "Key", home, tostring(n)), home = home, kind = "Key", lock = n }
+		return self.keys[n]
+	end
+	self.rooms[n] = LOGIC[n].new(room)
+end
+
+-- Somebody confirmed "start this room over": same puzzle, from the beginning. Everybody in it goes back to the door.
+-- Not possible any more once its key has been picked up.
+function Run:reset(player)
+	local state, now = self.players[player], workspace:GetServerTimeNow()
+	local n = state and state.room
+	local shell = n and self.world.rooms[n]
+	if self.state ~= "running" or not shell or not rootOf(player) or not shell.reset.Enabled or now < (shell.resetAt or 0) then return end
+	shell.resetAt = now + 2
+	for other, otherState in self.players do
+		if otherState.room == n then self.items:release(other) end
+	end
+	for _, thing in shell.model:GetChildren() do
+		if thing.Name ~= "Shell" then thing:Destroy() end
+	end
+	self.keys[n] = nil
+	shell.model:SetAttribute("Say", nil)
+	self:fill(n)
+	for other, otherState in self.players do
+		if otherState.room == n and rootOf(other) then self:enter(other, n) end
+	end
+	self:news(`{player.DisplayName} started {SETTINGS.Rooms[n].Name} over`)
+end
+
 function Run:news(message)
 	self.model:SetAttribute("News", message)
 	self.model:SetAttribute("NewsId", (self.model:GetAttribute("NewsId") or 0) + 1)
 end
 
--- Solved: no more help needed, the button goes dark.
-function Run:closeHelp(n)
-	local prompt = self.world.rooms[n].prompt
-	prompt.Enabled = false
-	prompt.Parent.Color = Color3.fromRGB(96, 104, 124)
-	local ring = prompt.Parent.Parent.Ring
-	ring.Color, ring.Material = Color3.fromRGB(58, 70, 104), Enum.Material.SmoothPlastic
+-- Solved: no more help or starting over, the buttons go dark.
+function Run:closeButtons(n)
+	local shell = self.world.rooms[n]
+	for _, prompt in { shell.help, shell.reset } do
+		prompt.Enabled = false
+		prompt.Parent.Color = Color3.fromRGB(96, 104, 124)
+		local ring = prompt.Parent.Parent.Ring
+		ring.Color, ring.Material = Color3.fromRGB(58, 70, 104), Enum.Material.SmoothPlastic
+	end
 end
 
 -- Somebody pressed the help button. Everybody in that room sees the hint until they walk out.
 -- The first time costs the team time; after that the hint of this room is free.
 function Run:help(player, n)
-	local state, prompt = self.players[player], self.world.rooms[n].prompt
+	local state, prompt = self.players[player], self.world.rooms[n].help
 	if self.state ~= "running" or not state or state.room ~= n or not prompt.Enabled then return end
 	for other, otherState in self.players do
 		if otherState.room == n then other:SetAttribute("Hint", n) end
@@ -134,6 +169,11 @@ function Run:move(player, cf)
 	local state = self.players[player]
 	state.movedAt = workspace:GetServerTimeNow()
 	player.Character:PivotTo(cf)
+end
+
+-- Just inside room n, with the door behind them.
+function Run:enter(player, n)
+	self:move(player, self.world.rooms[n].door * C(self.rng:NextNumber(-2, 2), 3.2, 8) * A(0, math.pi, 0))
 end
 
 -- true when someone walked into a doorway
@@ -183,7 +223,7 @@ function Run:step(now)
 					if through(portal, root.Position) then
 						state.room = n
 						player:SetAttribute("Room", n)
-						self:move(player, self.world.rooms[n].door * C(self.rng:NextNumber(-2, 2), 3.2, 8) * A(0, math.pi, 0))
+						self:enter(player, n)
 						break
 					end
 				end
@@ -200,7 +240,7 @@ function Run:step(now)
 			for _, p in inside[n] do
 				if (p.pos - V(at.X, 0, at.Z)).Magnitude < 3.6 and self.items:take(p.player, key) then
 					self:news(`{p.player.DisplayName} has key {n}!`)
-					self:closeHelp(n)
+					self:closeButtons(n)
 					break
 				end
 			end

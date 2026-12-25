@@ -2,10 +2,10 @@
 local Build = require(game.ReplicatedStorage.Shared.Build)
 local V, C, A, RGB = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB
 
-return function(room, cf)
+return function(room, cf, size)
 	local parent = Build.model(room, "Kitty")
 	local FUR, DARK, INK = RGB(215, 178, 130), RGB(159, 123, 85), RGB(13, 17, 26)
-	local u = 3.8
+	local u = size or 3.8
 	local function box(w, h, d, x, y, z, color) Build.part(parent, V(w, h, d) * u, cf * C(x * u, y * u, z * u), color) end
 	box(0.95, 0.62, 0.62, 0, 0.31, 0, FUR)
 	box(0.56, 0.46, 0.5, 0, 0.75, 0.2, FUR)

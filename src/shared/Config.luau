@@ -56,7 +56,7 @@ return {
 		},
 		PharaohTomb = {
 			Thing = "ankh",
-			Preview = true, -- no puzzles yet, so no best times are saved. Remove this when the rooms are done
+			Preview = true, -- not all puzzles are there yet, so no best times are saved. Remove this when the rooms are done
 			Text = {
 				Pick = "Pick a room and find its golden ankh",
 				Out = "Take the ankh out through the blue door",
@@ -67,9 +67,9 @@ return {
 				Won = "YOU ESCAPED!",
 			},
 			Rooms = {
-				{ Name = "SUNBEAM", Hint = "", Color = RGB(255, 90, 100), Ready = true },
-				{ Name = "SCALES", Hint = "", Color = RGB(255, 205, 70), Ready = true },
-				{ Name = "SLEEPY MUMMY", Hint = "", Color = RGB(90, 140, 255), Ready = true },
+				{ Name = "SUNBEAM", Hint = "Stand by a mirror to turn it. Lead the sunbeam to the sun disc on the right wall", Color = RGB(255, 90, 100), Ready = true },
+				{ Name = "SCALES", Hint = "Carry treasures to the empty bowl: together they must weigh as much as the cat. What is in stays in: too heavy means starting over", Color = RGB(255, 205, 70), Ready = true },
+				{ Name = "SLEEPY MUMMY", Hint = "Fetch the ankh and bring it back. Stand still while the mummy has its eyes open! You are safe on the green floor", Color = RGB(90, 140, 255), Ready = true },
 				{ Name = "PICTURE PAIRS", Hint = "", Color = RGB(200, 120, 255), Ready = true },
 				{ Name = "PYRAMID", Hint = "", Color = RGB(90, 225, 120), Ready = true },
 				{ Name = "TORCHES", Hint = "", Color = RGB(255, 140, 50), Ready = true },

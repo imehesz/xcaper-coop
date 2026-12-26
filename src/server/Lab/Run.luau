@@ -38,7 +38,17 @@ local ESCAPES = {
 	},
 	PharaohTomb = {
 		world = require(script.Parent.Tomb),
-		logic = table.create(9, require(script.Parent.Tombs.Empty)), -- puzzles come here one by one
+		logic = {
+			require(script.Parent.Tombs.Sunbeam),
+			require(script.Parent.Tombs.Scales),
+			require(script.Parent.Tombs.Mummy),
+			require(script.Parent.Tombs.Empty), -- the other puzzles come here one by one
+			require(script.Parent.Tombs.Empty),
+			require(script.Parent.Tombs.Empty),
+			require(script.Parent.Tombs.Empty),
+			require(script.Parent.Tombs.Empty),
+			require(script.Parent.Tombs.Empty),
+		},
 	},
 }
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles

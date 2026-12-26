@@ -128,11 +128,11 @@ end
 
 local function flat(r, g, b) return RGB(r * 0.64, g * 0.6, b * 0.6) end -- neon comes out much brighter than its color
 
-local function pyramid(m, cf, w, h, color)
+local function pyramid(m, cf, w, h, color, mat)
 	for i = 0, 3 do
 		local p = Instance.new("CornerWedgePart")
 		p.Anchored, p.CanCollide, p.CastShadow, p.Size = true, false, false, V(w / 2, h, w / 2)
-		p.Material, p.Color = NEON, color:Lerp(flat(150, 84, 96), (i == 1 or i == 2) and 0.45 or 0)
+		p.Material, p.Color = mat or NEON, color:Lerp(flat(150, 84, 96), (i == 1 or i == 2) and 0.45 or 0)
 		p.CFrame = cf * A(0, i * math.pi / 2, 0) * C(-w / 4, h / 2, w / 4) -- the tall corner is +X -Z: the middle
 		p.Parent = m
 	end
@@ -378,6 +378,8 @@ local function roomShell(lab, n, cf)
 	Build.light(part(s0, V(1, 1, 1), cf * C(0, 17, 0), room.Color, nil, Build.GHOST), RGB(255, 230, 200), 46, 0.5)
 	return m, back, help, reset
 end
+
+Tomb.pot, Tomb.heap, Tomb.pyramid = pot, heap, pyramid -- the puzzles use them too
 
 function Tomb.build(lab, at)
 	local info = { at = at, portals = hall(lab, at), rooms = {} }

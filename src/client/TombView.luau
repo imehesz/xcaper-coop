@@ -50,18 +50,27 @@ end
 
 function TombView.setUp(lab)
 	local outside = lab.Hall:WaitForChild("Outside")
-	local flames, beams, shown = {}, {}, nil
+	local flames, beams, movers, shown, last = {}, {}, {}, nil, nil
 	local function look(o)
 		if o.Name == "Flame" then flames[o] = { size = o.Mesh.Scale, seed = math.random() * 50 } end
 		if o.Name == "Sunbeam" then beams[o] = o.Transparency end
+		if o.Name == "Beetle" or o.Name == "Croc" then movers[o] = true end
 	end
 	for _, o in lab:GetDescendants() do look(o) end
 	lab.DescendantAdded:Connect(function(o) -- a room that was started over has new fires
 		if o:IsA("SpecialMesh") and o.Parent and o.Parent.Name == "Flame" then look(o.Parent) end
+		if o.Name == "Beetle" or o.Name == "Croc" then look(o) end
 	end)
-	lab.DescendantRemoving:Connect(function(o) flames[o] = nil end)
+	lab.DescendantRemoving:Connect(function(o) flames[o], movers[o] = nil, nil end)
 	return function(t)
 		t %= 10000
+		-- animals: the server says ten times a second where they are going
+		local follow = 1 - math.exp(-12 * math.clamp(t - (last or t), 0, 0.2))
+		last = t
+		for o in movers do
+			local goal = o:GetAttribute("Goal")
+			if goal then o.CFrame = o.CFrame:Lerp(goal, follow) end
+		end
 		local parent = not player:GetAttribute("Room") and lab.Hall or nil -- not in the way of the room camera
 		if outside.Parent ~= parent then outside.Parent = parent end
 		-- the sunbeam fades when you look at it from close by, or its edges show

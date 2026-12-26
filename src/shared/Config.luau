@@ -73,9 +73,9 @@ return {
 				{ Name = "PICTURE PAIRS", Hint = "Stand on a stone to turn it over. Remember the pictures and find all 8 pairs", Color = RGB(200, 120, 255), Ready = true },
 				{ Name = "PYRAMID", Hint = "Move the whole pyramid to the golden plate. Carry one slab at a time, and never put a big one on a smaller one", Color = RGB(90, 225, 120), Ready = true },
 				{ Name = "TORCHES", Hint = "Stand by a fire bowl to light it or put it out. Its neighbors along the lines change too. Light all nine!", Color = RGB(255, 140, 50), Ready = true },
-				{ Name = "BROKEN MURAL", Hint = "", Color = RGB(70, 220, 225), Ready = true },
-				{ Name = "CROCODILE RIVER", Hint = "", Color = RGB(170, 230, 80), Ready = true },
-				{ Name = "SCARAB HERDING", Hint = "", Color = RGB(255, 120, 200), Ready = true },
+				{ Name = "BROKEN MURAL", Hint = "Stand on a piece next to the gap and it slides over. Make it look like the small picture", Color = RGB(70, 220, 225), Ready = true },
+				{ Name = "CROCODILE RIVER", Hint = "Bring all three across, one at a time. When the raft leaves, the cat chases the mouse and the mouse eats the cheese. You may also take one back!", Color = RGB(170, 230, 80), Ready = true },
+				{ Name = "SCARAB HERDING", Hint = "The scarabs run away from you. Get behind them and chase them all into the hole", Color = RGB(255, 120, 200), Ready = true },
 			},
 		},
 		SpaceStation = {

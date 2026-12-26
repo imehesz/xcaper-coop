@@ -45,9 +45,9 @@ local ESCAPES = {
 			require(script.Parent.Tombs.Pairs),
 			require(script.Parent.Tombs.Pyramid),
 			require(script.Parent.Tombs.Torches),
-			require(script.Parent.Tombs.Empty),
-			require(script.Parent.Tombs.Empty),
-			require(script.Parent.Tombs.Empty),
+			require(script.Parent.Tombs.Mural),
+			require(script.Parent.Tombs.River),
+			require(script.Parent.Tombs.Scarabs),
 		},
 	},
 }

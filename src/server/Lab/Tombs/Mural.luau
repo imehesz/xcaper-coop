@@ -9,6 +9,15 @@ local NEON = Enum.Material.Neon
 local CELL = 340 -- one of the 3x3 pieces in pixels
 local PICTURES = { -- each run gets one of them. Image ids and what to say at the end
 	{ 105429878625521, "What a handsome cat!" },
+	{ 88719992947700, "Sweet dreams, mummy!" },
+	{ 125868941401636, "Ahoy, captain cat!" },
+	{ 93363896230445, "What a cool camel!" },
+	{ 78584322583477, "What a strong scarab!" },
+	{ 127346819688116, "What a smile!" },
+	{ 71570935237766, "All hail the crocodile king!" },
+	{ 76022233971956, "What a beautiful night!" },
+	{ 98083109043865, "What a party!" },
+	{ 118244448865238, "What a ride!" },
 }
 local MOVES = 10 -- slides it takes at least
 local STEP, MID, SIZE = 12.2, 5.4, 11.8

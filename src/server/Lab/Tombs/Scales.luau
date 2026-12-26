@@ -136,7 +136,7 @@ function Scales:settle()
 		self.room.say("Perfect balance! Here is your ankh")
 		self.room.solve(V(0, 0, 11))
 	elseif #self.load > 0 then
-		self.room.say(diff > 0 and "The cat is heavier" or "Too heavy! Start over with the red button")
+		self.room.say(diff > 0 and "The cat is heavier" or "Too heavy! Start over with the red button", diff < 0 and "bad" or nil)
 	end
 end
 

@@ -70,7 +70,7 @@ function ThreeInRow:judge(now)
 		self.room.solve(V(0, 0, 21))
 	else
 		self.phase, self.at = "over", now + 2
-		self.room.say(symbol and "The computer wins! Try again" or "A draw! Try again")
+		self.room.say(symbol and "The computer wins! Try again" or "A draw! Try again", "bad")
 	end
 	return true
 end

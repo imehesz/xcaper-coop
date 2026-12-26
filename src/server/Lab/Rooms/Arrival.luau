@@ -44,7 +44,7 @@ function Arrival:step(_, players)
 			end
 		end
 	end
-	if nearCat and not self.touchingCat then self.room.say("Meow! (That means: not me)") end
+	if nearCat and not self.touchingCat then self.room.say("Meow! (That means: not me)", "meow") end
 	self.touchingCat = nearCat
 end
 

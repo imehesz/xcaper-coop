@@ -114,7 +114,7 @@ function Robot:press(now, name)
 		self.program[count] = nil
 		self.slots[count].icon:ClearAllChildren()
 	elseif count == SLOTS then
-		self.room.say("The program is full. Try GO or UNDO")
+		self.room.say("The program is full. Try GO or UNDO", "bad")
 	else
 		self.program[count + 1] = name
 		arrow(self.slots[count + 1].icon, self.slots[count + 1].cf, name, 2.7, CYAN)
@@ -131,7 +131,7 @@ function Robot:drive(now) -- the next command
 	local command = self.program[self.running]
 	if self.running > 1 then self.slots[self.running - 1].back.Color = RGB(38, 46, 84) end
 	if not command then
-		self.room.say("It stopped too early. Add more commands")
+		self.room.say("It stopped too early. Add more commands", "bad")
 		self.pause, self.beat = true, now + 1
 		return
 	end
@@ -139,7 +139,7 @@ function Robot:drive(now) -- the next command
 	local to, dir = Program.run(self.puzzle.blocks, self.at, self.dir, command)
 	if not to then
 		self.slots[self.running].back.Color = RED
-		self.room.say(`CRASH! Command {self.running} is wrong`)
+		self.room.say(`CRASH! Command {self.running} is wrong`, "bonk")
 		TweenService:Create(self.bot, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 1, true), { CFrame = self:pose() * C(0, 0, -1) }):Play()
 		self.pause, self.beat = true, now + 1.4
 		return

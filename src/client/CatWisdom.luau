@@ -1,6 +1,7 @@
 -- Walk up to the big cat and it shares some ancient wisdom. Only you see it.
 local RunService = game:GetService("RunService")
 local LINES = require(game.ReplicatedStorage.Shared.Wisdom)
+local Sounds = require(script.Parent.Sounds)
 local player = game:GetService("Players").LocalPlayer
 
 local NEAR, FAR = 20, 25 -- studs from the middle of the cat: starts talking / stops
@@ -71,6 +72,7 @@ function CatWisdom.start()
 			gui.Enabled = false
 		elseif not gui.Enabled and distance < NEAR then
 			gui.Enabled = true
+			Sounds.play("meow")
 			say()
 			scale.Scale = 0
 		end

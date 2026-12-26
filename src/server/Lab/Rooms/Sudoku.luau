@@ -48,7 +48,7 @@ function Sudoku:change(i)
 		self.room.say("Solved! Here is the key")
 		self.room.solve(V(0, 0, MID))
 	else
-		self.room.say("Not quite right yet")
+		self.room.say("Not quite right yet", "bad")
 	end
 end
 

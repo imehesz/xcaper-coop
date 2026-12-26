@@ -147,7 +147,7 @@ function Mummy:step(now, players)
 			self.frozen[p.player] = p.pos
 		elseif (p.pos - at).Magnitude > WIGGLE and not safe(p.pos) then
 			self.frozen[p.player] = nil
-			self.room.say(self.room.items:release(p.player) and `It saw {p.player.DisplayName} move! The ankh went back` or `It saw {p.player.DisplayName} move!`)
+			self.room.say(self.room.items:release(p.player) and `It saw {p.player.DisplayName} move! The ankh went back` or `It saw {p.player.DisplayName} move!`, "bad")
 			self.room.back(p.player)
 		end
 	end

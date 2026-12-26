@@ -89,11 +89,11 @@ function StarMap:walk(now, i)
 	local done = table.find(path, i)
 	if done and done <= self.reached then return end -- already part of the line
 	if path[self.reached + 1] ~= i then
-		if self.reached == 0 then return self.room.say("Start on the gold star") end
+		if self.reached == 0 then return self.room.say("Start on the gold star", "bad") end
 		self:again()
 		paint(self.floor[i].lit, RED)
 		self.wrong = { i = i, at = now + 0.8 }
-		return self.room.say("Wrong star! Start again from the gold one")
+		return self.room.say("Wrong star! Start again from the gold one", "bad")
 	end
 	self.reached += 1
 	paint(self.floor[i].lit, self.reached == 1 and GOLD or CYAN)

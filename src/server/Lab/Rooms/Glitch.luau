@@ -47,7 +47,7 @@ function Glitch:step(now, players)
 	for _, p in players do
 		if (p.pos - self.cat).Magnitude < 4.2 then nearCat = true end
 	end
-	if nearCat and not self.touchingCat then self.room.say("You found the glitch cat! Meow!") end
+	if nearCat and not self.touchingCat then self.room.say("You found the glitch cat! Meow!", "meow") end
 	self.touchingCat = nearCat
 
 	if self.done then return end

@@ -131,7 +131,10 @@ end
 function Run:fill(n)
 	local shell = self.world.rooms[n]
 	local room = { model = shell.model, cf = shell.cf, rng = Random.new(shell.seed), items = self.items }
-	room.say = function(message) shell.model:SetAttribute("Say", message) end
+	room.say = function(message, sound) -- sound: a name from SoundList, "step" if left out
+		shell.model:SetAttribute("Say", message)
+		self:noise(n, sound or "step")
+	end
 	room.solve = function(at) -- at: where the key shows up, seen from the middle of the room
 		local home = shell.cf * C(at + V(0, 3, 0))
 		self.keys[n] = { root = self.escape.world.item(shell.model, "Key", home, tostring(n)), home = home, kind = "Key", lock = n }
@@ -158,11 +161,19 @@ function Run:reset(player)
 	end
 	self.keys[n] = nil
 	shell.model:SetAttribute("Say", nil)
+	self:noise(n, "reset")
 	self:fill(n)
 	for other, otherState in self.players do
 		if otherState.room == n and rootOf(other) then self:enter(other, n) end
 	end
 	self:news(`{player.DisplayName} started {self.config.Rooms[n].Name} over`)
+end
+
+-- A sound for everybody in room n. The number makes the same sound twice in a row count as two.
+function Run:noise(n, sound)
+	local model = self.world.rooms[n].model
+	model:SetAttribute("Sound", sound)
+	model:SetAttribute("SoundId", (model:GetAttribute("SoundId") or 0) + 1)
 end
 
 function Run:news(message)

@@ -130,7 +130,7 @@ function Garden:step(now, players)
 		plant.wish.Transparency = left < 12 and now % 0.6 < 0.3 and 0.8 or 0 -- hurry up!
 		if left <= 0 then
 			self:grow(plant, 1, plant.want)
-			self.room.say("Oh no, a plant wilted!")
+			self.room.say("Oh no, a plant wilted!", "bad")
 		end
 	end
 end

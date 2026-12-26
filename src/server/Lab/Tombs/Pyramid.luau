@@ -108,7 +108,7 @@ function Pyramid:step(_, players)
 		local top = pile[#pile]
 		if held and held.kind == "Slab" then
 			if top and top.size < held.size then
-				self.room.say("Too big! It would crush the small one")
+				self.room.say("Too big! It would crush the small one", "bad")
 				continue
 			end
 			items:release(p.player)

@@ -110,7 +110,7 @@ function River:leave(now, riders, cargo)
 	local bad = not self.solved and self:trouble(from)
 	if bad then
 		self.lost = true
-		self.room.say(bad[3])
+		self.room.say(bad[3], "bad")
 		local eater, food = self.things[bad[1]].root, self.things[bad[2]].root
 		TweenService:Create(eater, TweenInfo.new(0.6, Enum.EasingStyle.Back), { CFrame = food.CFrame * C(-2.4, 0, 0.5) }):Play()
 		if bad[1] == 1 then
@@ -208,7 +208,7 @@ function River:step(now, players)
 			self.fresh[p.player] = nil
 			if not riding and p.pos.Z > NEAR + 0.4 and p.pos.Z < FAR - 0.4 and p.y < 3.5 then
 				if held and held.kind == "Animal" then items:release(p.player) end
-				self.room.say(`Splash! {p.player.DisplayName} fell in, and the crocodiles giggle`)
+				self.room.say(`Splash! {p.player.DisplayName} fell in, and the crocodiles giggle`, "splash")
 				self.room.back(p.player)
 				continue
 			end
@@ -241,7 +241,7 @@ function River:step(now, players)
 	local ready = #aboard > 0
 	for _, p in aboard do if self.fresh[p.player] then ready = false end end -- just arrived: get off first
 	if ready and load > 1 then
-		if not self.full then self.room.say("Too heavy! The raft only takes one of them") end
+		if not self.full then self.room.say("Too heavy! The raft only takes one of them", "bad") end
 		self.full, ready = true, false
 	elseif load < 2 then
 		self.full = nil

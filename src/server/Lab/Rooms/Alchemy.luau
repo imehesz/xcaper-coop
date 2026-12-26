@@ -98,7 +98,7 @@ end
 
 function Alchemy:feed(m, thing, now)
 	if not m.takes[thing.type] then
-		self.room.say(`This machine does not want a {WORDS[thing.type]}`)
+		self.room.say(`This machine does not want a {WORDS[thing.type]}`, "bad")
 		return
 	end
 	if m.name == "Tank" then
@@ -119,12 +119,12 @@ function Alchemy:feed(m, thing, now)
 	local out = m.gives or thing.type
 	local count = math.min(m.count, MOST - self:count(out))
 	if count <= 0 then
-		self.room.say("The machine is stuck. Too many on the floor!")
+		self.room.say("The machine is stuck. Too many on the floor!", "bad")
 		return
 	end
 	self:remove(thing)
 	for _ = 1, count do self:spawn(out, now) end
-	self.room.say(m.name == "CatDoor" and "Meow! A red block?!" or m.name == "Copier" and "Ping! Ping!" or "Bubble... bubble... pop!")
+	self.room.say(m.name == "CatDoor" and "Meow! A red block?!" or m.name == "Copier" and "Ping! Ping!" or "Bubble... bubble... pop!", m.name == "CatDoor" and "meow" or nil)
 end
 
 function Alchemy:step(now, players)

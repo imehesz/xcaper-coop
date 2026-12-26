@@ -72,7 +72,7 @@ function Airlock:step(now, players)
 	for _, p in players do
 		if p.y < -5 then
 			self.room.items:release(p.player) -- a lost power cell is back on its spot
-			self.room.say("Oops! Try again")
+			self.room.say("Oops! Try again", "bad")
 			self.room.back(p.player)
 		end
 	end

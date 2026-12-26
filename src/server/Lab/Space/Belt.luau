@@ -70,7 +70,7 @@ function Room:step(now, players)
 		for _, rock in self.rocks do
 			local x = Belt.x(rock.speed, rock.offset, now)
 			if Belt.scale(x) > 0.6 and Vector2.new(p.pos.X - x, p.pos.Z - rock.z).Magnitude < rock.reach then
-				self.room.say(self.room.items:release(p.player) and "BONK! The power cell flew back" or "BONK! Try again")
+				self.room.say(self.room.items:release(p.player) and "BONK! The power cell flew back" or "BONK! Try again", "bonk")
 				self.room.back(p.player)
 				break
 			end

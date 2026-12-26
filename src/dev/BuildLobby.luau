@@ -121,7 +121,13 @@ return function()
 	local title = part(shell, V(64, 15, 1), C(0, 49, -WALL_R + 2.4), INK, nil, { Name = "Title" })
 	part(shell, V(66, 17, 0.8), C(0, 49, -WALL_R + 2), LIME, NEON)
 	for _, x in { -24, 24 } do part(shell, V(2, 10, 1.4), C(x, 38, -WALL_R + 1.5), RGB(28, 88, 96)) end
-	textOn(title, Enum.NormalId.Back, "XCAPER", RGB(170, 255, 120), nil, 7) -- text tops out at 100 px, so big letters need few px per stud
+	textOn(title, Enum.NormalId.Back, "XcapeR", RGB(170, 255, 120), nil, 7) -- text tops out at 100 px, so big letters need few px per stud
+	-- crooked gold plate over the sign's lower right corner
+	local plate = C(19, 39.4, -WALL_R + 3.4) * A(0, 0, rad(4))
+	part(shell, V(37, 8, 0.8), plate, INK, nil, { Name = "EditionEdge" })
+	local edition = part(shell, V(35.6, 6.6, 0.8), plate * C(0, 0, 0.2), RGB(255, 196, 40), nil, { Name = "Edition" })
+	local words = textOn(edition, Enum.NormalId.Back, "CO-OP EDITION", INK, nil, 15)
+	words.BackgroundTransparency, words.BackgroundColor3 = 0, RGB(255, 196, 40) -- the label ignores the dim light, the part does not
 
 	-- planters and lamps, so the front half is not empty
 	for _, angle in { 100, 125, 152, -100, -125, -152 } do

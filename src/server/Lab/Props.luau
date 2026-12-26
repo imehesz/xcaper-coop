@@ -1,10 +1,11 @@
 -- The 3D models (ServerStorage.Art.Space, in the place, not on disk) and the painted sky.
+-- They carry only a TextureID: with a SurfaceAppearance they sometimes stayed gray for a whole game.
 local Build = require(game.ReplicatedStorage.Shared.Build)
 local V, C, A, RGB, rad = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB, math.rad
 local NEON = Enum.Material.Neon
 local CYAN = RGB(70, 230, 255)
 local Props = { LOADER = 40 } -- LOADER: degrees that turn the loader robot towards the board
-local INSTEAD = { Crystal = "Asteroid", Projector = "Dish", Loader = "Barrel" } -- until a model is in the place
+local INSTEAD = { Crystal = "Asteroid", Projector = "Dish", Loader = "Barrel", GravBlock = "Crate" } -- until a model is in the place
 
 -- size: height in studs, or a Vector3 to stretch it. cf = the middle of the model.
 function Props.add(parent, name, size, cf, props)

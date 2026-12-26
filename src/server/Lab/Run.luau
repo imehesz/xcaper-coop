@@ -30,6 +30,9 @@ local ESCAPES = {
 			require(script.Parent.Space.Belt),
 			require(script.Parent.Space.StarMap),
 			require(script.Parent.Space.CargoBay),
+			require(script.Parent.Space.GravityFlip),
+			require(script.Parent.Space.Garden),
+			require(script.Parent.Space.RobotRepair),
 		},
 	},
 }

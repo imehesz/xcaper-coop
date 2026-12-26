@@ -24,6 +24,10 @@ return {
 		HelpCost = 30, -- seconds added to the clock for one room's hint
 		ReturnAfter = 12, -- seconds on the finish card before going back to the lobby
 	},
+	Records = {
+		Top = 25, -- places on each screen above a door
+		Refresh = 15, -- seconds between looking up one list and the next (records from other servers)
+	},
 	-- One entry per playable door. Nine doorways each; only the Ready ones open and count for the way out.
 	Escapes = {
 		NeonLab = {

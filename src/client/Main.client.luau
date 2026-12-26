@@ -1,5 +1,6 @@
 local lobby = workspace:WaitForChild("Lobby")
 require(script.Parent.LobbyView).start(lobby)
+require(script.Parent.RecordScreens).start(lobby)
 require(script.Parent.TeamUi).start(lobby)
 require(script.Parent.LabCamera).start()
 require(script.Parent.RoomMoves).start()

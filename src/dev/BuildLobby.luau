@@ -118,12 +118,12 @@ return function()
 		part(shell, V(0.9, 0.2, WALL_R - 20), A(0, rad(-angle), 0) * C(0, 0.05, -(WALL_R + 17) / 2), LIME, NEON)
 	end
 
-	local title = part(shell, V(64, 15, 1), C(0, 49, -WALL_R + 2.4), INK, nil, { Name = "Title" })
-	part(shell, V(66, 17, 0.8), C(0, 49, -WALL_R + 2), LIME, NEON)
-	for _, x in { -24, 24 } do part(shell, V(2, 10, 1.4), C(x, 38, -WALL_R + 1.5), RGB(28, 88, 96)) end
+	local title = part(shell, V(64, 15, 1), C(0, 75, -WALL_R + 2.4), INK, nil, { Name = "Title" })
+	part(shell, V(66, 17, 0.8), C(0, 75, -WALL_R + 2), LIME, NEON)
+	for _, x in { -24, 24 } do part(shell, V(2, 34, 1.4), C(x, 51, -WALL_R + 1), RGB(28, 88, 96)) end
 	textOn(title, Enum.NormalId.Back, "XcapeR", RGB(170, 255, 120), nil, 7) -- text tops out at 100 px, so big letters need few px per stud
 	-- crooked gold plate over the sign's lower right corner
-	local plate = C(19, 39.4, -WALL_R + 3.4) * A(0, 0, rad(4))
+	local plate = C(19, 65.4, -WALL_R + 3.4) * A(0, 0, rad(4))
 	part(shell, V(37, 8, 0.8), plate, INK, nil, { Name = "EditionEdge" })
 	local edition = part(shell, V(35.6, 6.6, 0.8), plate * C(0, 0, 0.2), RGB(255, 196, 40), nil, { Name = "Edition" })
 	local words = textOn(edition, Enum.NormalId.Back, "CO-OP EDITION", INK, nil, 15)
@@ -414,6 +414,7 @@ return function()
 		panel:SetAttribute("Sink", H + 1.5)
 	end
 
+	local SIGN_Y = { NeonLab = 22, PharaohTomb = 25.5, HauntedMansion = 29.5, Submarine = 24.5, ToyFactory = 29.5, SpaceStation = 23.3 } -- just above each door, clear of the screens
 	local rooms = model(lobby, "Rooms")
 	for _, room in Config.Rooms do
 		local m = model(rooms, room.Id)
@@ -436,10 +437,20 @@ return function()
 		textOn(soon, Enum.NormalId.Back, room.Ready and "GO!" or "COMING\nSOON", RGB(255, 255, 255), nil, 20)
 		part(door, V(W + 1, H + 2, 1.4), d * C(0, (H + 2) / 2, 0), INK, nil, { Name = "Blocker", Transparency = 1 })
 		light(part(door, V(1, 1, 1), d * C(0, 9, 6), INK, nil, GHOST), room.Color, 24, 1.1)
-		sign(door, (d * C(0, room.Id == "HauntedMansion" and 30 or 27, 2)).Position, UDim2.fromScale(24, 5.6), {
+		sign(door, (d * C(0, SIGN_Y[room.Id], 2)).Position, UDim2.fromScale(24, 5.6), {
 			{ Name = "Title", Text = room.Name, Color = room.Color:Lerp(Color3.new(1, 1, 1), 0.25), Share = 0.62 },
 			{ Name = "Tagline", Text = room.Tagline, Color = RGB(233, 247, 245), Share = 0.38 },
 		})
+
+		-- two record screens hanging over the door, tipped toward the players (RecordScreens draws on them)
+		local boards = model(m, "Boards")
+		for _, b in { { "Solo", -9.6 }, { "Team", 9.6 } } do
+			local at = out * C(b[2], 45.3, -75) * A(rad(20), 0, 0)
+			part(boards, V(18.6, 23, 0.8), at, room.Color, NEON, { Name = "Edge" })
+			part(boards, V(17.9, 22.3, 0.8), at * C(0, 0, 0.2), INK, nil, { Name = b[1] })
+			part(boards, V(1.6, 10, 1.6), out * C(b[2], 40, -87), RGB(28, 88, 96), nil, { Name = "Post" })
+			part(boards, V(1.6, 1.6, 12), out * C(b[2], 44.2, -81.5), RGB(28, 88, 96), nil, { Name = "Arm" })
+		end
 
 		-- team pad, one lamp per player
 		local p = out * C(0, 0, -PAD_R)

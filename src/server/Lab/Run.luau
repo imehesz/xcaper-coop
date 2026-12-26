@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Shared = game.ReplicatedStorage.Shared
 local Config = require(Shared.Config)
+local Records = require(script.Parent.Parent.Records)
 local Items = require(script.Parent.Items)
 local Helmet = require(script.Parent.Helmet)
 -- One world (hall + room shells) and one list of room puzzles per escape, in door order.
@@ -69,6 +70,7 @@ function Run.start(team, id)
 	model:SetAttribute("Escape", id)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
 	local self = setmetatable({
+		id = id, crew = {}, names = {}, -- user ids of everybody who started, and [user id] = name
 		escape = escape, config = Config.Escapes[id], slot = slot, model = model, items = Items.new(), players = {}, rooms = {}, keys = {}, locks = {}, connections = {},
 		rng = Random.new(), startAt = workspace:GetServerTimeNow() + SETTINGS.CountIn, state = "countin",
 	}, Run)
@@ -86,6 +88,8 @@ function Run.start(team, id)
 		if player.Parent == Players and not byPlayer[player] then
 			i += 1
 			byPlayer[player] = self
+			table.insert(self.crew, player.UserId)
+			self.names[player.UserId] = player.DisplayName
 			self.players[player] = { spot = i, movedAt = 0 }
 			model:AddPersistentPlayer(player)
 			table.insert(self.connections, player.CharacterAdded:Connect(function(character)
@@ -293,7 +297,9 @@ function Run:step(now)
 		self.model:SetAttribute("Waiting", self.firstOut and waiting or nil)
 		if self.firstOut and (waiting == 0 or now > self.firstOut + SETTINGS.StragglerWait) then
 			self.state, self.closeAt = "done", now + SETTINGS.ReturnAfter
-			self.model:SetAttribute("Time", now - self.startAt + (self.model:GetAttribute("Penalty") or 0))
+			local seconds = now - self.startAt + (self.model:GetAttribute("Penalty") or 0)
+			self.model:SetAttribute("Time", seconds)
+			Records.finish(self.id, self.crew, seconds, self.names)
 		end
 	elseif self.state == "done" and now >= self.closeAt then
 		self:close()

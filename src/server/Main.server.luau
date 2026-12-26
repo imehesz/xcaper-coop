@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local Config = require(game.ReplicatedStorage.Shared.Config)
 local Pads = require(script.Parent.Pads)
+local Records = require(script.Parent.Records)
 local Run = require(script.Parent.Lab.Run)
 
 -- What players can ask for during a run: "Back to lobby" and "start this room over".
@@ -28,6 +29,10 @@ for _, room in Config.Rooms do
 	local model = rooms:WaitForChild(room.Id)
 	pads[room.Id] = { room = room, model = model, center = model:GetAttribute("PadCenter"), logic = Pads.new() }
 end
+
+local models = {}
+for id, pad in pads do models[id] = pad.model end
+Records.start(models)
 
 local function standingOn(pad)
 	local list = {}

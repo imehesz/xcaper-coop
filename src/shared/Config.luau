@@ -1,5 +1,6 @@
 -- Every number and name worth tuning lives here.
 local RGB = Color3.fromRGB
+local STUDIO = game:GetService("RunService"):IsStudio() -- for doors that are still being built: open in Studio, closed in the real game
 
 return {
 	Team = {
@@ -12,7 +13,7 @@ return {
 	-- Left to right around the lobby. Angle: degrees from the back wall.
 	Rooms = {
 		{ Id = "NeonLab", Name = "NEON LAB", Tagline = "Think and remember", Angle = -75, Color = RGB(70, 225, 255), Ready = true },
-		{ Id = "PharaohTomb", Name = "PHARAOH TOMB", Tagline = "Bend the light", Angle = -45, Color = RGB(255, 205, 80), Ready = false },
+		{ Id = "PharaohTomb", Name = "PHARAOH TOMB", Tagline = "Bend the light", Angle = -45, Color = RGB(255, 205, 80), Ready = STUDIO },
 		{ Id = "HauntedMansion", Name = "HAUNTED MANSION", Tagline = "What do YOU see?", Angle = -15, Color = RGB(200, 110, 255), Ready = false },
 		{ Id = "Submarine", Name = "SUBMARINE", Tagline = "Beat the water", Angle = 15, Color = RGB(255, 125, 70), Ready = false },
 		{ Id = "ToyFactory", Name = "TOY FACTORY", Tagline = "Build it together", Angle = 45, Color = RGB(125, 235, 90), Ready = false },
@@ -51,6 +52,30 @@ return {
 				{ Name = "REFLECTION", Hint = "The line is a mirror. Carry each loose shape to where its twin's reflection would be", Color = RGB(255, 160, 70), Ready = true },
 				{ Name = "SUDOKU", Hint = "Stand on a tile to change it. Every row, column and 2x2 block needs all 4 colors", Color = RGB(90, 225, 235), Ready = true },
 				{ Name = "ALCHEMY", Hint = "Fill the tank with 4 green blocks. One machine makes copies, one turns red into green, one swaps a cat for a red block", Color = RGB(255, 225, 90), Ready = true },
+			},
+		},
+		PharaohTomb = {
+			Thing = "ankh",
+			Preview = true, -- no puzzles yet, so no best times are saved. Remove this when the rooms are done
+			Text = {
+				Pick = "Pick a room and find its golden ankh",
+				Out = "Take the ankh out through the blue door",
+				Deliver = "Put the ankh in the wall next to the big cat!",
+				Run = "RUN out into the sun!",
+				Used = "placed ankh",
+				Open = "THE CAT IS AWAKE! GET OUT!",
+				Won = "YOU ESCAPED!",
+			},
+			Rooms = {
+				{ Name = "SUNBEAM", Hint = "", Color = RGB(255, 90, 100), Ready = true },
+				{ Name = "SCALES", Hint = "", Color = RGB(255, 205, 70), Ready = true },
+				{ Name = "SLEEPY MUMMY", Hint = "", Color = RGB(90, 140, 255), Ready = true },
+				{ Name = "PICTURE PAIRS", Hint = "", Color = RGB(200, 120, 255), Ready = true },
+				{ Name = "PYRAMID", Hint = "", Color = RGB(90, 225, 120), Ready = true },
+				{ Name = "TORCHES", Hint = "", Color = RGB(255, 140, 50), Ready = true },
+				{ Name = "BROKEN MURAL", Hint = "", Color = RGB(70, 220, 225), Ready = true },
+				{ Name = "CROCODILE RIVER", Hint = "", Color = RGB(170, 230, 80), Ready = true },
+				{ Name = "SCARAB HERDING", Hint = "", Color = RGB(255, 120, 200), Ready = true },
 			},
 		},
 		SpaceStation = {

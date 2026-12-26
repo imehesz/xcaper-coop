@@ -1,4 +1,4 @@
--- The 3D models (ServerStorage.Art.Space, in the place, not on disk) and the painted sky.
+-- The 3D models (ServerStorage.Art.Space and .Tomb, in the place, not on disk) and the painted sky.
 -- They carry only a TextureID: with a SurfaceAppearance they sometimes stayed gray for a whole game.
 local Build = require(game.ReplicatedStorage.Shared.Build)
 local V, C, A, RGB, rad = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB, math.rad
@@ -6,12 +6,15 @@ local NEON = Enum.Material.Neon
 local CYAN = RGB(70, 230, 255)
 local Props = { LOADER = 40 } -- LOADER: degrees that turn the loader robot towards the board
 local INSTEAD = { Crystal = "Asteroid", Projector = "Dish", Loader = "Barrel", GravBlock = "Crate" } -- until a model is in the place
+local FRONT = { Pharaoh = 90, Ankh = 90, MummyCat = 0, Column = 13, Torch = 90, Brazier = 0 } -- degrees that turn a model's front to +Z
 
 -- size: height in studs, or a Vector3 to stretch it. cf = the middle of the model.
 function Props.add(parent, name, size, cf, props)
 	local art = game.ServerStorage:FindFirstChild("Art")
-	local space = art and art:FindFirstChild("Space")
-	local source = space and (space:FindFirstChild(name) or space:FindFirstChild(INSTEAD[name] or name))
+	local source
+	for _, set in art and { art:FindFirstChild("Space"), art:FindFirstChild("Tomb") } or {} do
+		source = source or set:FindFirstChild(name) or set:FindFirstChild(INSTEAD[name] or name)
+	end
 	local p
 	if source then
 		p = source:Clone()
@@ -25,6 +28,11 @@ function Props.add(parent, name, size, cf, props)
 	for k, v in props or {} do p[k] = v end
 	p.Parent = parent
 	return p
+end
+
+-- The same for a model with a front: it looks at cf's +Z.
+function Props.face(parent, name, size, cf, props)
+	return Props.add(parent, name, size, cf * A(0, rad(FRONT[name] or 0), 0), props)
 end
 
 -- A power cell to carry around, tag = its number.

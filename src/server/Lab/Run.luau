@@ -36,6 +36,10 @@ local ESCAPES = {
 			require(script.Parent.Space.RobotRepair),
 		},
 	},
+	PharaohTomb = {
+		world = require(script.Parent.Tomb),
+		logic = table.create(9, require(script.Parent.Tombs.Empty)), -- puzzles come here one by one
+	},
 }
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local SETTINGS = Config.Lab
@@ -299,7 +303,7 @@ function Run:step(now)
 			self.state, self.closeAt = "done", now + SETTINGS.ReturnAfter
 			local seconds = now - self.startAt + (self.model:GetAttribute("Penalty") or 0)
 			self.model:SetAttribute("Time", seconds)
-			Records.finish(self.id, self.crew, seconds, self.names)
+			if not self.config.Preview then Records.finish(self.id, self.crew, seconds, self.names) end
 		end
 	elseif self.state == "done" and now >= self.closeAt then
 		self:close()

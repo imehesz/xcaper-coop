@@ -4,6 +4,7 @@ local TweenService = game:GetService("TweenService")
 local Config = require(game.ReplicatedStorage.Shared.Config)
 local player = game:GetService("Players").LocalPlayer
 local StationView = require(script.Parent.StationView)
+local TombView = require(script.Parent.TombView)
 local LabView = {}
 local GREEN = Color3.fromRGB(80, 255, 120)
 
@@ -68,7 +69,7 @@ end
 
 local function setUp(lab)
 	local rooms = LabView.config(lab).Rooms
-	local style = lab:GetAttribute("Escape") == "SpaceStation" and StationView or { openLock = openLock, openExit = openVault }
+	local style = ({ SpaceStation = StationView, PharaohTomb = TombView })[lab:GetAttribute("Escape")] or { openLock = openLock, openExit = openVault }
 	local hall = lab:WaitForChild("Hall")
 	hall:WaitForChild("Exit")
 	hall:WaitForChild("Clock"):WaitForChild("SurfaceGui"):WaitForChild("Text")

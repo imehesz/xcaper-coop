@@ -379,7 +379,7 @@ local function roomShell(lab, n, cf)
 	return m, back, help, reset
 end
 
-Tomb.pot, Tomb.heap, Tomb.pyramid = pot, heap, pyramid -- the puzzles use them too
+Tomb.pot, Tomb.heap, Tomb.pyramid, Tomb.fire = pot, heap, pyramid, fire -- the puzzles use them too
 
 function Tomb.build(lab, at)
 	local info = { at = at, portals = hall(lab, at), rooms = {} }

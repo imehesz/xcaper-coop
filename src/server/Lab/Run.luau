@@ -42,9 +42,9 @@ local ESCAPES = {
 			require(script.Parent.Tombs.Sunbeam),
 			require(script.Parent.Tombs.Scales),
 			require(script.Parent.Tombs.Mummy),
-			require(script.Parent.Tombs.Empty), -- the other puzzles come here one by one
-			require(script.Parent.Tombs.Empty),
-			require(script.Parent.Tombs.Empty),
+			require(script.Parent.Tombs.Pairs),
+			require(script.Parent.Tombs.Pyramid),
+			require(script.Parent.Tombs.Torches),
 			require(script.Parent.Tombs.Empty),
 			require(script.Parent.Tombs.Empty),
 			require(script.Parent.Tombs.Empty),

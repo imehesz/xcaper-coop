@@ -56,6 +56,10 @@ function TombView.setUp(lab)
 		if o.Name == "Sunbeam" then beams[o] = o.Transparency end
 	end
 	for _, o in lab:GetDescendants() do look(o) end
+	lab.DescendantAdded:Connect(function(o) -- a room that was started over has new fires
+		if o:IsA("SpecialMesh") and o.Parent and o.Parent.Name == "Flame" then look(o.Parent) end
+	end)
+	lab.DescendantRemoving:Connect(function(o) flames[o] = nil end)
 	return function(t)
 		t %= 10000
 		local parent = not player:GetAttribute("Room") and lab.Hall or nil -- not in the way of the room camera

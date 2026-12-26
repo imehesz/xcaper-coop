@@ -1,6 +1,5 @@
 -- Every number and name worth tuning lives here.
 local RGB = Color3.fromRGB
-local STUDIO = game:GetService("RunService"):IsStudio() -- for doors that are still being built: open in Studio, closed in the real game
 
 return {
 	Team = {
@@ -13,7 +12,7 @@ return {
 	-- Left to right around the lobby. Angle: degrees from the back wall.
 	Rooms = {
 		{ Id = "NeonLab", Name = "NEON LAB", Tagline = "Think and remember", Angle = -75, Color = RGB(70, 225, 255), Ready = true },
-		{ Id = "PharaohTomb", Name = "PHARAOH TOMB", Tagline = "Bend the light", Angle = -45, Color = RGB(255, 205, 80), Ready = STUDIO },
+		{ Id = "PharaohTomb", Name = "PHARAOH TOMB", Tagline = "Bend the light", Angle = -45, Color = RGB(255, 205, 80), Ready = true },
 		{ Id = "HauntedMansion", Name = "HAUNTED MANSION", Tagline = "What do YOU see?", Angle = -15, Color = RGB(200, 110, 255), Ready = false },
 		{ Id = "Submarine", Name = "SUBMARINE", Tagline = "Beat the water", Angle = 15, Color = RGB(255, 125, 70), Ready = false },
 		{ Id = "ToyFactory", Name = "TOY FACTORY", Tagline = "Build it together", Angle = 45, Color = RGB(125, 235, 90), Ready = false },
@@ -56,7 +55,6 @@ return {
 		},
 		PharaohTomb = {
 			Thing = "ankh",
-			Preview = true, -- not all puzzles are there yet, so no best times are saved. Remove this when the rooms are done
 			Text = {
 				Pick = "Pick a room and find its golden ankh",
 				Out = "Take the ankh out through the blue door",

@@ -1,4 +1,4 @@
--- The 3D models (ServerStorage.Art.Space and .Tomb, in the place, not on disk) and the painted sky.
+-- The 3D models (ServerStorage.Art.Space, .Tomb and .Mansion, in the place, not on disk) and the painted sky.
 -- They carry only a TextureID: with a SurfaceAppearance they sometimes stayed gray for a whole game.
 local Build = require(game.ReplicatedStorage.Shared.Build)
 local V, C, A, RGB, rad = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB, math.rad
@@ -6,13 +6,13 @@ local NEON = Enum.Material.Neon
 local CYAN = RGB(70, 230, 255)
 local Props = { LOADER = 40 } -- LOADER: degrees that turn the loader robot towards the board
 local INSTEAD = { Crystal = "Asteroid", Projector = "Dish", Loader = "Barrel", GravBlock = "Crate" } -- until a model is in the place
-local FRONT = { Pharaoh = 90, Ankh = 90, MummyCat = 0, Column = 13, Torch = 90, Brazier = 0, Mummy = 90, FatCat = 90, Mirror = 90, Scarab = 180, Croc = 180, Mouse = 90, Cheese = 180 } -- degrees that turn a model's front to +Z
+local FRONT = { Pharaoh = 90, Ankh = 90, MummyCat = 0, Column = 13, Torch = 90, Brazier = 0, Mummy = 90, FatCat = 90, Mirror = 90, Scarab = 180, Croc = 180, Mouse = 90, Cheese = 180, VampireCat = 90, Ghost = 90, Frame = 90, Chandelier = 90, Sconce = 90, Knocker = 90, Lantern = 90 } -- degrees that turn a model's front to +Z
 
 -- size: height in studs, or a Vector3 to stretch it. cf = the middle of the model.
 function Props.add(parent, name, size, cf, props)
 	local art = game.ServerStorage:FindFirstChild("Art")
 	local source
-	for _, set in art and { art:FindFirstChild("Space"), art:FindFirstChild("Tomb") } or {} do
+	for _, set in art and { art:FindFirstChild("Space"), art:FindFirstChild("Tomb"), art:FindFirstChild("Mansion") } or {} do
 		source = source or set:FindFirstChild(name) or set:FindFirstChild(INSTEAD[name] or name)
 	end
 	local p

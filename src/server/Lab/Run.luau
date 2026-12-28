@@ -50,6 +50,20 @@ local ESCAPES = {
 			require(script.Parent.Tombs.Scarabs),
 		},
 	},
+	HauntedMansion = {
+		world = require(script.Parent.Mansion),
+		logic = { -- the empty ones get their puzzles later
+			require(script.Parent.Mansions.Empty),
+			require(script.Parent.Mansions.Empty),
+			require(script.Parent.Mansions.Empty),
+			require(script.Parent.Mansions.Empty),
+			require(script.Parent.Mansions.Empty),
+			require(script.Parent.Mansions.Empty),
+			require(script.Parent.Mansions.Empty),
+			require(script.Parent.Mansions.Empty),
+			require(script.Parent.Mansions.Empty),
+		},
+	},
 }
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local SETTINGS = Config.Lab

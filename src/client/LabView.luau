@@ -5,6 +5,7 @@ local Config = require(game.ReplicatedStorage.Shared.Config)
 local player = game:GetService("Players").LocalPlayer
 local StationView = require(script.Parent.StationView)
 local TombView = require(script.Parent.TombView)
+local MansionView = require(script.Parent.MansionView)
 local LabView = {}
 local GREEN = Color3.fromRGB(80, 255, 120)
 
@@ -69,7 +70,7 @@ end
 
 local function setUp(lab)
 	local rooms = LabView.config(lab).Rooms
-	local style = ({ SpaceStation = StationView, PharaohTomb = TombView })[lab:GetAttribute("Escape")] or { openLock = openLock, openExit = openVault }
+	local style = ({ SpaceStation = StationView, PharaohTomb = TombView, HauntedMansion = MansionView })[lab:GetAttribute("Escape")] or { openLock = openLock, openExit = openVault }
 	local hall = lab:WaitForChild("Hall")
 	hall:WaitForChild("Exit")
 	hall:WaitForChild("Clock"):WaitForChild("SurfaceGui"):WaitForChild("Text")

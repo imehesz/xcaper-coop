@@ -67,9 +67,9 @@ local ESCAPES = {
 	ToyFactory = {
 		world = require(script.Parent.Factory),
 		logic = { -- the empty ones get their puzzles later
-			require(script.Parent.Toys.Empty),
-			require(script.Parent.Toys.Empty),
-			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Sorting),
+			require(script.Parent.Toys.Paint),
+			require(script.Parent.Toys.Claw),
 			require(script.Parent.Toys.Empty),
 			require(script.Parent.Toys.Empty),
 			require(script.Parent.Toys.Empty),

@@ -114,9 +114,9 @@ return {
 				Won = "YOU ESCAPED!",
 			},
 			Rooms = {
-				{ Name = "SORTING BELT", Hint = "", Color = RGB(235, 96, 76), Ready = true },
-				{ Name = "PAINT FLOOR", Hint = "", Color = RGB(250, 176, 60), Ready = true },
-				{ Name = "CLAW MACHINE", Hint = "", Color = RGB(90, 150, 235), Ready = true },
+				{ Name = "SORTING BELT", Hint = "Step on a round arrow to turn it. Look which toy comes next, then turn the arrows so it rolls to the box with the same toy", Color = RGB(235, 96, 76), Ready = true },
+				{ Name = "PAINT FLOOR", Hint = "You can not cross your own paint. Fill the corners and edges first, and walk back the way you came to undo", Color = RGB(250, 176, 60), Ready = true },
+				{ Name = "CLAW MACHINE", Hint = "Stand on an arrow to move the claw; the ring shows where it goes down. The toys turn. Press GRAB when the ring is green", Color = RGB(90, 150, 235), Ready = true },
 				{ Name = "GIFT BOX", Hint = "", Color = RGB(110, 190, 90), Ready = true },
 				{ Name = "GEAR WORKS", Hint = "", Color = RGB(230, 140, 60), Ready = true },
 				{ Name = "MARBLE DROP", Hint = "", Color = RGB(80, 190, 190), Ready = true },

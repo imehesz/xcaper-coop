@@ -3,6 +3,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local player = game:GetService("Players").LocalPlayer
 local TombView = require(script.Parent.TombView)
+local ToyRooms = require(script.Parent.ToyRooms)
 local ToyView = {}
 local BELT = 3 -- studs a second
 
@@ -93,8 +94,10 @@ function ToyView.setUp(lab)
 	for i, z in snores do snores[i] = { part = z, home = z.CFrame, label = z.SurfaceGui.Text } end
 	return function(t)
 		animate(t)
+		local n = player:GetAttribute("Room")
+		local inHall, room = not n, n and lab:FindFirstChild("Room" .. n)
+		if room then ToyRooms.update(room, t) end
 		t %= 10000
-		local inHall = not player:GetAttribute("Room")
 		for gear, g in gears do
 			if g.hall == inHall then gear.CFrame = g.home * CFrame.Angles(0, 0, t * gear:GetAttribute("Speed") % (2 * math.pi)) end
 		end

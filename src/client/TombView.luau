@@ -54,12 +54,12 @@ function TombView.setUp(lab)
 	local function look(o)
 		if o.Name == "Flame" then flames[o] = { size = o.Mesh.Scale, seed = math.random() * 50 } end
 		if o.Name == "Sunbeam" then beams[o] = o.Transparency end
-		if o.Name == "Beetle" or o.Name == "Croc" then movers[o] = true end
+		if o.Name == "Beetle" or o.Name == "Croc" or o.Name == "Shy" then movers[o] = true end
 	end
 	for _, o in lab:GetDescendants() do look(o) end
 	lab.DescendantAdded:Connect(function(o) -- a room that was started over has new fires
 		if o:IsA("SpecialMesh") and o.Parent and o.Parent.Name == "Flame" then look(o.Parent) end
-		if o.Name == "Beetle" or o.Name == "Croc" then look(o) end
+		if o.Name == "Beetle" or o.Name == "Croc" or o.Name == "Shy" then look(o) end
 	end)
 	lab.DescendantRemoving:Connect(function(o) flames[o], movers[o] = nil, nil end)
 	return function(t)

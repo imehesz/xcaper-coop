@@ -103,10 +103,13 @@ function HelpButton.start(gui)
 			refresh()
 		end
 	end)
+	local holding = false
 	Prompts.PromptButtonHoldBegan:Connect(function(prompt)
+		holding = true
 		TweenService:Create(fill, TweenInfo.new(prompt.HoldDuration, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(1, 1) }):Play()
 	end)
 	Prompts.PromptButtonHoldEnded:Connect(function()
+		holding = false
 		TweenService:Create(fill, TweenInfo.new(0.1), { Size = UDim2.fromScale(0, 1) }):Play()
 	end)
 	button.MouseButton1Down:Connect(function()
@@ -116,6 +119,20 @@ function HelpButton.start(gui)
 		if current then current:InputHoldEnd() end
 	end
 	button.MouseButton1Up:Connect(letGo)
+	-- With a controller plugged in the button says "Hold X", also to somebody at the keyboard. So there both E and X work, always.
+	local KEYS = { [Enum.KeyCode.E] = true, [Enum.KeyCode.X] = true }
+	local pressed
+	UserInputService.InputBegan:Connect(function(input)
+		if not KEYS[input.KeyCode] or UserInputService:GetFocusedTextBox() then return end
+		pressed = input.KeyCode
+		task.wait() -- Roblox may have started the hold by itself
+		if pressed == input.KeyCode and current and not holding and button.Visible then current:InputHoldBegin() end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.KeyCode ~= pressed then return end
+		pressed = nil
+		letGo()
+	end)
 	button.MouseLeave:Connect(letGo)
 end
 

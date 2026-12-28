@@ -82,7 +82,7 @@ return {
 			Preview = true, -- no puzzles yet, so no best times are saved. Remove this when the rooms are done
 			Text = {
 				Pick = "Pick a room and find its little ghost",
-				Out = "Take the ghost out through the blue door",
+				Out = "Take the ghost back out through the door",
 				Deliver = "Bring the ghost home to its picture frame!",
 				Run = "RUN out into the night!",
 				Used = "brought home ghost",
@@ -90,9 +90,9 @@ return {
 				Won = "YOU ESCAPED!",
 			},
 			Rooms = {
-				{ Name = "FAMILY PORTRAITS", Hint = "", Color = RGB(255, 205, 70), Ready = true },
-				{ Name = "WITCH'S KITCHEN", Hint = "", Color = RGB(110, 255, 120), Ready = true },
-				{ Name = "SHY GHOST", Hint = "", Color = RGB(120, 230, 220), Ready = true },
+				{ Name = "FAMILY PORTRAITS", Hint = "Take the lantern: its light shows the ghosts in the paintings. Then stand in front of the one that does not fit. In round 3, every ghost has a twin but one!", Color = RGB(255, 205, 70), Ready = true },
+				{ Name = "WITCH'S KITCHEN", Hint = "Carry 4 ingredients to the pot. Green bubbles in the book: that many of them are right. The book remembers all your tries. Find the right 4!", Color = RGB(110, 255, 120), Ready = true },
+				{ Name = "SHY GHOST", Hint = "It only sneaks up on you while you look away. Walk past a trap and let it follow you in. Ghosts do not like lamps: you are safe in the light, but it cannot get through", Color = RGB(120, 230, 220), Ready = true },
 				{ Name = "DINNER PARTY", Hint = "", Color = RGB(255, 100, 110), Ready = true },
 				{ Name = "HAUNTED CHESS", Hint = "", Color = RGB(150, 170, 255), Ready = true },
 				{ Name = "THE LIBRARY", Hint = "", Color = RGB(255, 150, 60), Ready = true },

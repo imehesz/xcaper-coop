@@ -112,7 +112,7 @@ local function surround(d, cf)
 end
 
 local function dim(d) -- the doorways light up less than in the lab: there are candles everywhere already
-	for _, l in d:GetDescendants() do if l:IsA("PointLight") then l.Brightness = 0.4 end end
+	for _, l in d:GetDescendants() do if l:IsA("PointLight") then l.Brightness = 0.22 end end
 end
 
 local function gradient(m, w, h, cf, colors) -- a painted sky, on the +Z side
@@ -125,6 +125,47 @@ local function gradient(m, w, h, cf, colors) -- a painted sky, on the +Z side
 	for i, c in colors do keys[i] = ColorSequenceKeypoint.new((i - 1) / (#colors - 1), c) end
 	s.Color, s.Rotation, s.Parent = ColorSequence.new(keys), 90, f
 	f.Parent, g.Parent = g, p
+end
+
+-- No neon in this house: a doorway is a dark hole with colored mist creeping out. glow: how much color there is in the dark.
+local function haunt(d, cf, color, glow)
+	for _, p in d:GetChildren() do if p.Name == "Edge" or p.Name == "Sheet" then p:Destroy() end end
+	local night = RGB(10, 6, 20)
+	gradient(d, 9.2, 12.4, cf * C(0, 6.2, 0.3), { night, night, night:Lerp(color, glow * 0.45), night:Lerp(color, glow) })
+	local mist = Instance.new("ParticleEmitter")
+	mist.Texture, mist.Color, mist.LightEmission, mist.LightInfluence = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(color:Lerp(RGB(190, 190, 220), 0.35)), 0.25, 0
+	mist.Rate, mist.Lifetime, mist.Speed, mist.EmissionDirection = 7, NumberRange.new(2.5, 4), NumberRange.new(0.8, 2), Enum.NormalId.Back
+	mist.SpreadAngle, mist.Rotation, mist.RotSpeed = Vector2.new(12, 30), NumberRange.new(0, 360), NumberRange.new(-14, 14)
+	mist.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(1, 4.4) })
+	mist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.74), NumberSequenceKeypoint.new(1, 1) })
+	mist.Name = "Mist"
+	mist.Parent = part(d, V(8, 1.4, 0.4), cf * C(0, 0.9, 1), color, nil, Build.GHOST)
+end
+
+-- Two wooden doors standing open. The client shuts them when the ghost of the room is home.
+local function leaves(d, cf)
+	for _, s in { -1, 1 } do
+		local leaf = model(d, s == -1 and "LeafL" or "LeafR")
+		local hinge = cf * C(s * 4.7, 0, 1.9) * A(0, rad(s * Mansion.AJAR), 0)
+		local mid = hinge * C(-s * 2.32, 6.1, 0)
+		part(leaf, V(4.6, 12, 0.5), mid, RGB(84, 54, 60), nil, QUIET)
+		for _, y in { -3.1, 2.6 } do
+			for _, z in { -0.26, 0.26 } do part(leaf, V(3.2, y > 0 and 5.4 or 4.2, 0.1), mid * C(0, y, z), DARK, nil, QUIET) end
+			part(leaf, V(1.5, 0.5, 0.7), mid * C(s * 1.5, y * 1.6, 0), GOLD, nil, QUIET)
+		end
+		Build.blob(leaf, V(0.7, 0.7, 1.5), mid * C(-s * 1.8, -0.4, 0), GOLD, nil, QUIET)
+		leaf.WorldPivot = hinge
+	end
+end
+Mansion.AJAR = 100 -- degrees
+
+local function eyes(d, cf) -- somebody in there. The client opens and shuts them
+	local m = model(d, "Eyes")
+	for _, s in { -1, 1 } do
+		Build.blob(m, V(0.75, 0.95, 0.2), cf * C(s * 0.62, 7, 0.62), flat(255, 232, 130), NEON, { Transparency = 1, CanCollide = false, CastShadow = false })
+		Build.blob(m, V(0.26, 0.55, 0.2), cf * C(s * 0.62, 7, 0.7), RGB(20, 12, 24), nil, { Transparency = 1, CanCollide = false, CastShadow = false })
+	end
+	m.WorldPivot = cf * C(0, 7, 0.62)
 end
 
 local function grave(m, cf, h, color)
@@ -247,6 +288,9 @@ local function hall(lab, at)
 		local cf = portal(n, at)
 		local d = Shell.doorway(m, "Door" .. n, cf, room.Color, room.Ready, WOOD)
 		surround(d, cf)
+		haunt(d, cf, room.Color, 0.42)
+		leaves(d, cf)
+		eyes(d, cf)
 		part(d, V(13, 6.6, 0.8), cf * C(0, 21.2, 0.4), DARK)
 		part(d, V(12.4, 6, 0.8), cf * C(0, 21.2, 0.5), OAK)
 		text(part(d, V(6, 3.6, 0.1), cf * C(0, 22.2, 0.95), OAK, nil, { Transparency = 1, Name = "Number" }), tostring(n), room.Color:Lerp(Color3.new(1, 1, 1), 0.35), 26)
@@ -408,6 +452,7 @@ local function roomShell(lab, n, cf)
 	part(s0, V(R * 2 + 4, 2, R * 2 + 4), cf * C(0, 19, 0), WOOD, nil, { Transparency = 1, Name = "Ceiling" }) -- nobody jumps out
 	Shell.doorway(s0, "Way out", back, RGB(70, 225, 255), true, WOOD)
 	surround(s0, back)
+	haunt(s0["Way out"], back, RGB(110, 190, 255), 0.85) -- brighter: this is the way out
 	dim(s0)
 	local help = Shell.wallButton(s0, "Help", back * C(-10.4, 4.6, 0.3), "?", 21, RGB(255, 200, 30), RGB(255, 190, 40))
 	local reset = Shell.wallButton(s0, "Reset", back * C(10.4, 4.6, 0.3), nil, nil, RGB(255, 95, 70), RGB(255, 90, 60))
@@ -436,11 +481,10 @@ function Mansion.build(lab, at)
 	return info
 end
 
--- A little ghost on a string to carry around, tag = its number.
+-- A little ghost to carry around, tag = its number.
 function Mansion.item(parent, name, cf, tag)
 	return Build.rigid(parent, name, cf, function(root)
 		local ghost = Mansion.ghost(root, cf, 3.8)
-		part(root, V(0.1, 1.4, 0.1), cf * C(0, -2.5, 0), CREAM)
 		for _, side in { 0, math.pi } do
 			text(part(root, V(1.3, 1.3, 0.1), cf * A(0, side, 0) * C(0, -0.45, ghost.Size.X * 0.47), GHOST, nil, { Transparency = 1 }), tag, RGB(30, 92, 72), 60)
 		end

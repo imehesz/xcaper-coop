@@ -3,7 +3,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local TombView = require(script.Parent.TombView)
 local MansionView = {}
-local GREEN = Color3.fromRGB(80, 255, 120)
+local AJAR = math.rad(100) -- how far the room doors stand open, see Mansion.AJAR
 
 local function ease(seconds, style, direction, fn)
 	local t = 0
@@ -19,9 +19,15 @@ function MansionView.openLock(lab, n)
 	lock.Number.SurfaceGui.Enabled = false
 	local light = Instance.new("PointLight")
 	light.Color, light.Range, light.Brightness, light.Parent = Color3.fromRGB(130, 255, 180), 8, 0.7, lock.Glow
-	for _, p in lab.Hall["Door" .. n]:GetChildren() do
-		if p.Name == "Edge" or p.Name == "Sheet" then p.Color = GREEN end
-	end
+	-- this room is done: its mist goes away and its doors fall shut
+	local door = lab.Hall["Door" .. n]
+	door:FindFirstChild("Mist", true).Enabled = false
+	door:SetAttribute("Shut", true)
+	local left, right = door.LeafL:GetPivot(), door.LeafR:GetPivot()
+	task.spawn(ease, 0.9, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out, function(t)
+		door.LeafL:PivotTo(left * CFrame.Angles(0, AJAR * t, 0))
+		door.LeafR:PivotTo(right * CFrame.Angles(0, -AJAR * t, 0))
+	end)
 end
 
 function MansionView.openExit(lab)
@@ -46,8 +52,28 @@ function MansionView.setUp(lab)
 		local ghost = lock:FindFirstChild("Ghost")
 		if ghost then ghosts[ghost] = { home = ghost.CFrame, seed = math.random() * 50 } end
 	end
+	-- eyes in the dark doorways: there for a while, now and then a blink, then gone and back somewhere else
+	local eyes = {}
+	for n = 1, 9 do
+		local door = lab.Hall:FindFirstChild("Door" .. n)
+		local pair = door and door:FindFirstChild("Eyes")
+		if pair then eyes[n] = { door = door, pair = pair, home = pair:GetPivot(), seed = math.random() * 9 } end
+	end
 	return function(t)
 		animate(t)
+		for _, e in eyes do
+			local clock = t % 10000 + e.seed
+			local turn, at = clock // 9, clock % 9
+			local open = at < 3.6 and not (at > 1.9 and at < 2.04) and not e.door:GetAttribute("Shut")
+			if e.turn ~= turn then
+				e.turn = turn
+				e.pair:PivotTo(e.home * CFrame.new(math.random(-20, 20) / 10, math.random(-30, 20) / 10, 0))
+			end
+			if e.open ~= open then
+				e.open = open
+				for _, p in e.pair:GetChildren() do p.Transparency = open and 0 or 1 end
+			end
+		end
 		for ghost, g in ghosts do -- at home, and happy about it
 			if ghost.Transparency == 0 then
 				local swing = (t + g.seed) % 1000 * 2

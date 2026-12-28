@@ -96,9 +96,9 @@ return {
 				{ Name = "DINNER PARTY", Hint = "First shine the lantern on every guest. Then carry them to the chairs. A heart: side by side. A cross: not side by side. Green cards are happy. Stand by a chair to swap guests", Color = RGB(255, 100, 110), Ready = true },
 				{ Name = "HAUNTED CHESS", Hint = "Stand on a golden dot and the knight jumps there. Bring it to the crown. The lantern shows the rotten squares: do not send the knight there!", Color = RGB(150, 170, 255), Ready = true },
 				{ Name = "THE LIBRARY", Hint = "Stand on an arrow to slide that bookcase one step. Clear the way so the golden one can roll out on the right", Color = RGB(255, 150, 60), Ready = true },
-				{ Name = "SHADOW ATTIC", Hint = "", Color = RGB(200, 110, 255), Ready = true },
-				{ Name = "MAGIC MIRROR", Hint = "", Color = RGB(90, 200, 255), Ready = true },
-				{ Name = "CANDLE RUN", Hint = "", Color = RGB(255, 120, 200), Ready = true },
+				{ Name = "SHADOW ATTIC", Hint = "Stand on a circle to turn that pile of junk. Its shadow turns too. Make the shadows fit the gray picture: the circle turns green when one fits. A rope turns the next pile too, so do the left one first", Color = RGB(200, 110, 255), Ready = true },
+				{ Name = "MAGIC MIRROR", Hint = "Shine the lantern into the mirror half: it shows where the furniture used to be. Like in a real mirror, left and right are swapped. Carry it back to the same distance from the golden line", Color = RGB(90, 200, 255), Ready = true },
+				{ Name = "CANDLE RUN", Hint = "Take a flame and walk up to every candle. When the curtains flutter the wind is coming: hide on the blue floor behind the furniture", Color = RGB(255, 120, 200), Ready = true },
 			},
 		},
 		SpaceStation = {

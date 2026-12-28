@@ -71,6 +71,16 @@ function Build.text(p, text, color, ppu)
 	return t
 end
 
+-- Something to draw small things with: everything is measured from cf and grows with s. Nothing collides.
+function Build.pen(p, cf, s)
+	local QUIET = { CanCollide = false, CastShadow = false }
+	return {
+		ball = function(size, at, color, turn) return Build.blob(p, size * s, cf * C(at * s) * (turn or C()), color, nil, QUIET) end,
+		box = function(size, at, color, turn) return Build.part(p, size * s, cf * C(at * s) * (turn or C()), color, nil, QUIET) end,
+		disc = function(dia, h, at, color, turn) return Build.disc(p, dia * s, h * s, cf * C(at * s) * (turn or C()), color, nil, QUIET) end,
+	}
+end
+
 -- Something that can be carried: one invisible root with every visible part welded to it.
 function Build.rigid(parent, name, cf, draw)
 	local root = Build.part(parent, V(1, 1, 1), cf, Color3.new(1, 1, 1), nil, Build.GHOST)

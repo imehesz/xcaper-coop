@@ -24,18 +24,26 @@ function Lantern.new(room, at, reach)
 		Build.disc(p, reach * 2, 0.06, home * C(0, 0.22 - HANG, 0), GHOST, NEON, { Transparency = 0.8, CastShadow = false })
 		Build.light(p, GHOST, 17, 2.2)
 	end)
-	return setmetatable({ room = room, root = root, home = home, kind = "Lantern", at = at, reach = reach }, Lantern) -- also an item to carry
+	return setmetatable({ room = room, root = root, home = home, kind = "Lantern", reach = reach }, Lantern) -- also an item to carry
+end
+
+function Lantern:where() -- the middle of its light on the floor
+	local here = self.room.cf:PointToObjectSpace(self.root.Position)
+	return V(here.X, 0, here.Z)
 end
 
 function Lantern:lights(pos) -- is this spot on the floor in its light?
-	local here = self.room.cf:PointToObjectSpace(self.root.Position)
-	return (V(here.X, 0, here.Z) - pos).Magnitude < self.reach
+	return (self:where() - pos).Magnitude < self.reach
 end
 
-function Lantern:offer(players, words) -- whoever walks up to the post gets it
+function Lantern:offer(players, words) -- whoever walks up to it gets it
 	if self.holder then return end
+	local here = self:where()
 	for _, p in players do
-		if (p.pos - self.at).Magnitude < 3.4 and self.room.items:take(p.player, self) then return self.room.say(words) end
+		if (p.pos - here).Magnitude < 3.4 and self.room.items:take(p.player, self) then
+			if words then self.room.say(words) end
+			return
+		end
 	end
 end
 

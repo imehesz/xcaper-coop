@@ -52,16 +52,16 @@ local ESCAPES = {
 	},
 	HauntedMansion = {
 		world = require(script.Parent.Mansion),
-		logic = { -- the empty ones get their puzzles later
+		logic = {
 			require(script.Parent.Mansions.Portraits),
 			require(script.Parent.Mansions.Kitchen),
 			require(script.Parent.Mansions.Shy),
 			require(script.Parent.Mansions.Dinner),
 			require(script.Parent.Mansions.Chess),
 			require(script.Parent.Mansions.Library),
-			require(script.Parent.Mansions.Empty),
-			require(script.Parent.Mansions.Empty),
-			require(script.Parent.Mansions.Empty),
+			require(script.Parent.Mansions.Attic),
+			require(script.Parent.Mansions.Mirror),
+			require(script.Parent.Mansions.Candles),
 		},
 	},
 }

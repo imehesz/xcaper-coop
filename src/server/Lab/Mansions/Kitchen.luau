@@ -3,7 +3,7 @@ local TweenService = game:GetService("TweenService")
 local Build = require(game.ReplicatedStorage.Shared.Build)
 local Props = require(script.Parent.Parent.Props)
 local V, C, A, RGB, rad = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromRGB, math.rad
-local part = Build.part
+local part, pen = Build.part, Build.pen
 local NEON = Enum.Material.Neon
 local QUIET = { CanCollide = false, CastShadow = false }
 
@@ -17,15 +17,6 @@ local PAGE, INK, GREEN, GOLD = RGB(200, 160, 112), RGB(150, 112, 80), RGB(70, 21
 
 local Kitchen = {}
 Kitchen.__index = Kitchen
-
--- Something to draw with: everything is measured from cf and grows with s.
-local function pen(p, cf, s)
-	return {
-		ball = function(size, at, color) return Build.blob(p, size * s, cf * C(at * s), color, nil, QUIET) end,
-		box = function(size, at, color, turn) return part(p, size * s, cf * C(at * s) * (turn or C()), color, nil, QUIET) end,
-		disc = function(dia, h, at, color, turn) return Build.disc(p, dia * s, h * s, cf * C(at * s) * (turn or C()), color, nil, QUIET) end,
-	}
-end
 
 -- The eight ingredients, each about 3 studs high at size 1. cf: the middle.
 local DRAW = {

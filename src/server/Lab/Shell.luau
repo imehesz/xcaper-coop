@@ -26,6 +26,19 @@ function Shell.doorway(parent, name, cf, color, open, frame)
 	return m
 end
 
+-- Colors from top to bottom, painted on the +Z side of a flat panel: skies and dark doorways.
+function Shell.gradient(m, w, h, cf, colors)
+	local p = part(m, V(w, h, 0.4), cf, colors[1], nil, { CanCollide = false, CastShadow = false })
+	local g = Instance.new("SurfaceGui")
+	g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence, g.MaxDistance = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 1, 0, 2000
+	local f = Instance.new("Frame")
+	f.Size, f.BorderSizePixel, f.BackgroundColor3 = UDim2.fromScale(1, 1), 0, Color3.new(1, 1, 1)
+	local s, keys = Instance.new("UIGradient"), {}
+	for i, c in colors do keys[i] = ColorSequenceKeypoint.new((i - 1) / (#colors - 1), c) end
+	s.Color, s.Rotation, s.Parent = ColorSequence.new(keys), 90, f
+	f.Parent, g.Parent = g, p
+end
+
 -- A button on a room wall: a shiny dome, leaning back so it reads from above. Returns its prompt.
 function Shell.wallButton(shell, name, wall, sign, ppu, color, glow)
 	local b = Build.model(shell, name)

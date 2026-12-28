@@ -64,6 +64,20 @@ local ESCAPES = {
 			require(script.Parent.Mansions.Candles),
 		},
 	},
+	ToyFactory = {
+		world = require(script.Parent.Factory),
+		logic = { -- the empty ones get their puzzles later
+			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Empty),
+		},
+	},
 }
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local SETTINGS = Config.Lab

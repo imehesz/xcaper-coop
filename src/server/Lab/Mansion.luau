@@ -115,17 +115,7 @@ local function dim(d) -- the doorways light up less than in the lab: there are c
 	for _, l in d:GetDescendants() do if l:IsA("PointLight") then l.Brightness = 0.22 end end
 end
 
-local function gradient(m, w, h, cf, colors) -- a painted sky, on the +Z side
-	local p = part(m, V(w, h, 0.4), cf, colors[1], nil, QUIET)
-	local g = Instance.new("SurfaceGui")
-	g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence, g.MaxDistance = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 1, 0, 2000
-	local f = Instance.new("Frame")
-	f.Size, f.BorderSizePixel, f.BackgroundColor3 = UDim2.fromScale(1, 1), 0, Color3.new(1, 1, 1)
-	local s, keys = Instance.new("UIGradient"), {}
-	for i, c in colors do keys[i] = ColorSequenceKeypoint.new((i - 1) / (#colors - 1), c) end
-	s.Color, s.Rotation, s.Parent = ColorSequence.new(keys), 90, f
-	f.Parent, g.Parent = g, p
-end
+local gradient = Shell.gradient
 
 -- No neon in this house: a doorway is a dark hole with colored mist creeping out. glow: how much color there is in the dark.
 local function haunt(d, cf, color, glow)

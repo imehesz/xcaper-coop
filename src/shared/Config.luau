@@ -16,7 +16,7 @@ return {
 		{ Id = "PharaohTomb", Name = "PHARAOH TOMB", Tagline = "Bend the light", Angle = -45, Color = RGB(255, 205, 80), Ready = true },
 		{ Id = "HauntedMansion", Name = "HAUNTED MANSION", Tagline = "Light up the ghosts", Angle = -15, Color = RGB(200, 110, 255), Ready = STUDIO },
 		{ Id = "Submarine", Name = "SUBMARINE", Tagline = "Beat the water", Angle = 15, Color = RGB(255, 125, 70), Ready = false },
-		{ Id = "ToyFactory", Name = "TOY FACTORY", Tagline = "Build it together", Angle = 45, Color = RGB(125, 235, 90), Ready = false },
+		{ Id = "ToyFactory", Name = "TOY FACTORY", Tagline = "Build it together", Angle = 45, Color = RGB(125, 235, 90), Ready = STUDIO },
 		{ Id = "SpaceStation", Name = "SPACE STATION", Tagline = "Float and fix", Angle = 75, Color = RGB(120, 165, 255), Ready = true },
 	},
 	Lab = {
@@ -99,6 +99,30 @@ return {
 				{ Name = "SHADOW ATTIC", Hint = "Stand on a circle to turn that pile of junk. Its shadow turns too. Make the shadows fit the gray picture: the circle turns green when one fits. A rope turns the next pile too, so do the left one first", Color = RGB(200, 110, 255), Ready = true },
 				{ Name = "MAGIC MIRROR", Hint = "Shine the lantern into the mirror half: it shows where the furniture used to be. Like in a real mirror, left and right are swapped. Carry it back to the same distance from the golden line", Color = RGB(90, 200, 255), Ready = true },
 				{ Name = "CANDLE RUN", Hint = "Take a flame and walk up to every candle. When the curtains flutter the wind is coming: hide on the blue floor behind the furniture", Color = RGB(255, 120, 200), Ready = true },
+			},
+		},
+		ToyFactory = {
+			Thing = "key",
+			Preview = true, -- no puzzles yet, so no best times are saved. Remove this when the rooms are done
+			Text = {
+				Pick = "Pick a workshop and find its wind-up key",
+				Out = "Take the key out through the blue door",
+				Deliver = "Put the key into the board next to the robot!",
+				Run = "RUN through the robot's belly!",
+				Used = "wound up key",
+				Open = "THE ROBOT IS AWAKE! GET OUT!",
+				Won = "YOU ESCAPED!",
+			},
+			Rooms = {
+				{ Name = "SORTING BELT", Hint = "", Color = RGB(235, 96, 76), Ready = true },
+				{ Name = "PAINT FLOOR", Hint = "", Color = RGB(250, 176, 60), Ready = true },
+				{ Name = "CLAW MACHINE", Hint = "", Color = RGB(90, 150, 235), Ready = true },
+				{ Name = "GIFT BOX", Hint = "", Color = RGB(110, 190, 90), Ready = true },
+				{ Name = "GEAR WORKS", Hint = "", Color = RGB(230, 140, 60), Ready = true },
+				{ Name = "MARBLE DROP", Hint = "", Color = RGB(80, 190, 190), Ready = true },
+				{ Name = "TEDDY MACHINE", Hint = "", Color = RGB(240, 130, 170), Ready = true },
+				{ Name = "TRAIN YARD", Hint = "", Color = RGB(160, 120, 220), Ready = true },
+				{ Name = "WIND-UP PARADE", Hint = "", Color = RGB(240, 205, 80), Ready = true },
 			},
 		},
 		SpaceStation = {

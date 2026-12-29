@@ -252,7 +252,7 @@ function Parade:use(player, spot, now)
 		self:drop(held, spot)
 	end
 	if there then items:take(player, there) end
-	self.room.say(held and "Click!" or "Stand on a tile to lay it down")
+	self.room.say(held and "Click!" or "Stand on a tile to lay it down", held and spot > 0 and "windup" or nil)
 	if spot > 0 then self:changed(now) end
 end
 

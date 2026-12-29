@@ -302,7 +302,7 @@ function Dinner:step(now, players)
 			if not guest.lit and self.lantern.holder and self.lantern:lights(guest.spot) then
 				guest.lit, guest.body.Transparency = true, 0
 				for _, o in guest.hidden do o.Transparency = 0 end
-				self.room.say("There you are!")
+				self.room.say("There you are!", "giggle")
 			end
 			if not guest.lit then dark += 1 end
 		end

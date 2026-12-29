@@ -3,6 +3,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local player = game:GetService("Players").LocalPlayer
 local TombView = require(script.Parent.TombView)
+local ToyRooms = require(script.Parent.ToyRooms) -- everything the puzzle rooms move
 local SubView = {}
 
 local function ease(seconds, style, direction, fn)
@@ -94,9 +95,10 @@ function SubView.setUp(lab)
 	end
 	return function(t)
 		animate(t)
-		t %= 10000
 		local n = player:GetAttribute("Room")
 		local inHall, room = not n, n and lab:FindFirstChild("Room" .. n)
+		if room then ToyRooms.update(room, t) end
+		t %= 10000
 		for root, f in fish do
 			if f.hall ~= inHall or not f.hall and not root:IsDescendantOf(room) then continue end
 			local a = t * f.speed + f.seed

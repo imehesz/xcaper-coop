@@ -83,6 +83,11 @@ function LobbyView.start(lobby)
 	for _, room in Config.Rooms do
 		local model = lobby:WaitForChild("Rooms"):WaitForChild(room.Id)
 		if room.Ready then
+			local function go(o) -- the saved lobby still says so behind doors that opened later
+				if o:IsA("TextLabel") and o.Text == "COMING\nSOON" then o.Text = "GO!" end
+			end
+			model.DescendantAdded:Connect(go)
+			for _, o in model:GetDescendants() do go(o) end
 			table.insert(updates, setUpRoom(room, model))
 		else
 			table.insert(closed, model)

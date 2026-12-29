@@ -220,7 +220,7 @@ function Yard:check(t)
 	if train[#train].number ~= #train then
 		self.room.say("Hmm, this place has another color", "bonk")
 	elseif right < MANY then
-		self.room.say(`{right} of {MANY} wagons are right`)
+		self.room.say(`{right} of {MANY} wagons are right`, "whistle")
 	else
 		self.solved = true
 		self.room.say("Choo choo! Your key is by the door")

@@ -170,6 +170,7 @@ end
 function Claw:grab(now)
 	self:steer(V(0, 0, 0), now)
 	self.state, self.due = "down", now + DROP
+	self.room.sound("claw")
 	self.button.Color = STEEL
 	Motion.go(self.claw, self:pose(self.pos, UP), self:pose(self.pos, DOWN), now, DROP)
 end

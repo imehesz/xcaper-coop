@@ -220,7 +220,7 @@ function Marbles:start()
 	self.running = true
 	self.tries += 1
 	self.button.Color = STEEL
-	self.room.say("Here they go!")
+	self.room.say("Here they go!", "marble")
 	local filled, right = {}, 0
 	for k, way in ways do
 		local marble, cup = self.slots[k].marble, way[ROWS + 1]

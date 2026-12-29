@@ -6,6 +6,9 @@ return {
 		NeonLab = { Use = 1, Ids = { 124960565163148, 95634781908504 }, Volume = 0.5 },
 		SpaceStation = { Use = 1, Ids = { 110003813270978, 127347205950505 }, Volume = 0.5 },
 		PharaohTomb = { Use = 1, Ids = { 103540430692922, 104466782177785 }, Volume = 0.5 },
+		HauntedMansion = { Use = 1, Ids = { 111059782436655, 135584316081802 }, Volume = 0.5 },
+		ToyFactory = { Use = 1, Ids = { 78116240497738, 113337703850284 }, Volume = 0.5 },
+		Submarine = { Use = 1, Ids = { 122195752697632, 121506813647868 }, Volume = 0.5 },
 	},
 	Sfx = {
 		click = { Id = 128360052716948, Volume = 0.5 }, -- buttons
@@ -24,5 +27,20 @@ return {
 		hint = { Id = 99495829548153, Volume = 0.6 },
 		reset = { Id = 96160391995621, Volume = 0.6 },
 		enter = { Id = 74092131893845, Volume = 0.45 }, -- through a room door
+		-- Haunted Mansion
+		giggle = { Id = 105291459666182, Volume = 0.6 },
+		wind = { Id = 105384963782527, Volume = 0.8 }, -- as long as the warning and the gust together
+		creak = { Id = 86927788373206, Volume = 0.4, Speed = 1.4 },
+		brew = { Id = 106785392997894, Volume = 0.7 },
+		-- Toy Factory
+		windup = { Id = 79853816392129, Volume = 0.5 },
+		whistle = { Id = 113102696393067, Volume = 0.5 },
+		marble = { Id = 126748083527896, Volume = 0.4 },
+		claw = { Id = 126677705404099, Volume = 0.6 },
+		-- Submarine
+		sonar = { Id = 76372054218900, Volume = 0.4 },
+		pop = { Id = 126733752557704, Volume = 0.7 },
+		tickle = { Id = 134368773781650, Volume = 0.6 },
+		valve = { Id = 138831563462697, Volume = 0.6 },
 	},
 }

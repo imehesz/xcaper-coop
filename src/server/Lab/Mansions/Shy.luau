@@ -129,7 +129,7 @@ function Shy:step(now, players)
 			end
 			if (near.pos - self.pos).Magnitude < BOO then
 				self.pos, self.restTill = HOME, now + REST
-				self.room.say(`BOO! It got {near.player.DisplayName}`, "bad")
+				self.room.say(`BOO! It got {near.player.DisplayName}`, "giggle")
 				self.room.back(near.player)
 			end
 		end

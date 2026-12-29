@@ -1,6 +1,5 @@
 -- Every number and name worth tuning lives here.
 local RGB = Color3.fromRGB
-local STUDIO = game:GetService("RunService"):IsStudio() -- for doors that are still being built: open in Studio, closed in the real game
 
 return {
 	Team = {
@@ -14,9 +13,9 @@ return {
 	Rooms = {
 		{ Id = "NeonLab", Name = "NEON LAB", Tagline = "Think and remember", Angle = -75, Color = RGB(70, 225, 255), Ready = true },
 		{ Id = "PharaohTomb", Name = "PHARAOH TOMB", Tagline = "Bend the light", Angle = -45, Color = RGB(255, 205, 80), Ready = true },
-		{ Id = "HauntedMansion", Name = "HAUNTED MANSION", Tagline = "Light up the ghosts", Angle = -15, Color = RGB(200, 110, 255), Ready = STUDIO },
-		{ Id = "Submarine", Name = "SUBMARINE", Tagline = "Beat the water", Angle = 15, Color = RGB(255, 125, 70), Ready = STUDIO },
-		{ Id = "ToyFactory", Name = "TOY FACTORY", Tagline = "Build it together", Angle = 45, Color = RGB(125, 235, 90), Ready = STUDIO },
+		{ Id = "HauntedMansion", Name = "HAUNTED MANSION", Tagline = "Light up the ghosts", Angle = -15, Color = RGB(200, 110, 255), Ready = true },
+		{ Id = "Submarine", Name = "SUBMARINE", Tagline = "Beat the water", Angle = 15, Color = RGB(255, 125, 70), Ready = true },
+		{ Id = "ToyFactory", Name = "TOY FACTORY", Tagline = "Build it together", Angle = 45, Color = RGB(125, 235, 90), Ready = true },
 		{ Id = "SpaceStation", Name = "SPACE STATION", Tagline = "Float and fix", Angle = 75, Color = RGB(120, 165, 255), Ready = true },
 	},
 	Lab = {
@@ -79,7 +78,6 @@ return {
 		},
 		HauntedMansion = {
 			Thing = "ghost",
-			Preview = true, -- no puzzles yet, so no best times are saved. Remove this when the rooms are done
 			Text = {
 				Pick = "Pick a room and find its little ghost",
 				Out = "Take the ghost back out through the door",
@@ -103,7 +101,6 @@ return {
 		},
 		ToyFactory = {
 			Thing = "key",
-			Preview = true, -- no puzzles yet, so no best times are saved. Remove this when the rooms are done
 			Text = {
 				Pick = "Pick a workshop and find its wind-up key",
 				Out = "Take the key out through the blue door",
@@ -127,7 +124,6 @@ return {
 		},
 		Submarine = {
 			Thing = "pearl",
-			Preview = true, -- no puzzles yet, so no best times are saved. Remove this when the rooms are done
 			Text = {
 				Pick = "Pick a room and find its pearl",
 				Out = "Take the pearl out through the blue door",
@@ -138,15 +134,15 @@ return {
 				Won = "YOU ESCAPED!",
 			},
 			Rooms = {
-				{ Name = "LEAKY PIPES", Hint = "", Color = RGB(226, 96, 76), Ready = true },
-				{ Name = "WATER TANKS", Hint = "", Color = RGB(80, 140, 220), Ready = true },
-				{ Name = "SONAR", Hint = "", Color = RGB(110, 190, 96), Ready = true },
-				{ Name = "FLOOD GATES", Hint = "", Color = RGB(236, 184, 70), Ready = true },
-				{ Name = "FISH PARADE", Hint = "", Color = RGB(240, 140, 70), Ready = true },
-				{ Name = "TANGLED ROPES", Hint = "", Color = RGB(170, 122, 84), Ready = true },
-				{ Name = "PEARL SHUFFLE", Hint = "", Color = RGB(232, 130, 160), Ready = true },
-				{ Name = "CHEEKY OCTOPUS", Hint = "", Color = RGB(156, 104, 206), Ready = true },
-				{ Name = "BUBBLE CANNON", Hint = "", Color = RGB(84, 190, 190), Ready = true },
+				{ Name = "LEAKY PIPES", Hint = "Look at the shape of the hole, fetch that patch from the front and stand on the leak. The fewer leaks are open, the slower the water rises", Color = RGB(226, 96, 76), Ready = true },
+				{ Name = "WATER TANKS", Hint = "Stand by the tank you pour from, then by the one you pour into. It stops when one is empty or the other one is full. Going back and forth between two tanks leaves odd amounts", Color = RGB(80, 140, 220), Ready = true },
+				{ Name = "SONAR", Hint = "Start with a 1 that touches only one dark tile: that is a mine. Then look which other numbers have all their mines already. The tiles left over are safe", Color = RGB(110, 190, 96), Ready = true },
+				{ Name = "FLOOD GATES", Hint = "The water shows a number. Crates with that number are bridges now. Stand on a valve to set the water to the number on it, and look which bridges you need next", Color = RGB(236, 184, 70), Ready = true },
+				{ Name = "FISH PARADE", Hint = "Make wide turns, never sharp ones. Leave the fish close to home for last, and wait until the jellyfish has passed", Color = RGB(240, 140, 70), Ready = true },
+				{ Name = "TANGLED ROPES", Hint = "Stand on a buoy to pick it up, stand on a free place to put it down. Buoys with only two ropes are easy: move those to the outside first", Color = RGB(170, 122, 84), Ready = true },
+				{ Name = "PEARL SHUFFLE", Hint = "Do not look at all the shells, only follow the one with the pearl. A shell that only hops stays where it is. If you miss it, you can watch again", Color = RGB(232, 130, 160), Ready = true },
+				{ Name = "CHEEKY OCTOPUS", Hint = "Wait near the gold in the middle, so no hatch is far away. An arm with a flower only says hello: do not stand next to it", Color = RGB(156, 104, 206), Ready = true },
+				{ Name = "BUBBLE CANNON", Hint = "Stand on an arrow to aim, then on FIRE. The dots show the way, also off the walls. Pop bubbles near the left wall: everything that hangs on them falls too", Color = RGB(84, 190, 190), Ready = true },
 			},
 		},
 		SpaceStation = {

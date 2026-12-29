@@ -2,16 +2,18 @@
 local Motion = {}
 
 local function clear(p)
-	for _, name in { "From", "To", "T0", "T1", "Hop", "Loop", "Axis", "Radius", "Angle", "Speed", "Home" } do p:SetAttribute(name, nil) end
+	for _, name in { "From", "To", "T0", "T1", "Hop", "Bow", "Loop", "Axis", "Radius", "Angle", "Speed", "Home" } do p:SetAttribute(name, nil) end
 end
 
 -- From one place to another. hop: how high it jumps on the way. loop: start again at the end, for ever.
-function Motion.go(p, from, to, t0, seconds, hop, loop)
+-- bow: how far it swings out to the side (a Vector3), so two things can swap places.
+function Motion.go(p, from, to, t0, seconds, hop, loop, bow)
 	clear(p)
 	p:SetAttribute("From", from)
 	p:SetAttribute("To", to)
 	p:SetAttribute("Hop", hop)
 	p:SetAttribute("Loop", loop)
+	p:SetAttribute("Bow", bow)
 	p:SetAttribute("T1", t0 + math.max(seconds, 0.001))
 	p:SetAttribute("T0", t0)
 end
@@ -49,7 +51,7 @@ function Motion.at(p, t)
 	if not (from and to and t0 and t1) then return nil end
 	local k = (t - t0) / (t1 - t0)
 	k = p:GetAttribute("Loop") and k % 1 or math.clamp(k, 0, 1)
-	return from:Lerp(to, k) + Vector3.new(0, (p:GetAttribute("Hop") or 0) * 4 * k * (1 - k), 0)
+	return from:Lerp(to, k) + (Vector3.new(0, p:GetAttribute("Hop") or 0, 0) + (p:GetAttribute("Bow") or Vector3.zero)) * 4 * k * (1 - k)
 end
 
 return Motion

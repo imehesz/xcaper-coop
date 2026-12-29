@@ -54,7 +54,7 @@ function Sounds.play(name, pitch)
 	local p = pool[pool.next]
 	p:Stop()
 	p.TimePosition, p.Volume = 0, SoundList.Sfx[name].Volume
-	p.PlaybackSpeed = (pitch or 1) * (0.97 + math.random() * 0.06)
+	p.PlaybackSpeed = (pitch or 1) * (SoundList.Sfx[name].Speed or 1) * (0.97 + math.random() * 0.06)
 	p:Play()
 end
 local play = Sounds.play

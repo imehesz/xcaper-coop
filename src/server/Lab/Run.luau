@@ -81,15 +81,15 @@ local ESCAPES = {
 	Submarine = {
 		world = require(script.Parent.Sub),
 		logic = {
-			require(script.Parent.Subs.Empty),
-			require(script.Parent.Subs.Empty),
-			require(script.Parent.Subs.Empty),
-			require(script.Parent.Subs.Empty),
-			require(script.Parent.Subs.Empty),
-			require(script.Parent.Subs.Empty),
-			require(script.Parent.Subs.Empty),
-			require(script.Parent.Subs.Empty),
-			require(script.Parent.Subs.Empty),
+			require(script.Parent.Subs.Leaks),
+			require(script.Parent.Subs.Tanks),
+			require(script.Parent.Subs.Sonar),
+			require(script.Parent.Subs.Flood),
+			require(script.Parent.Subs.School),
+			require(script.Parent.Subs.Ropes),
+			require(script.Parent.Subs.Shuffle),
+			require(script.Parent.Subs.Cheeky),
+			require(script.Parent.Subs.Bubbles),
 		},
 	},
 }
@@ -177,6 +177,7 @@ function Run:fill(n)
 		shell.model:SetAttribute("Say", message)
 		self:noise(n, sound or "step")
 	end
+	room.sound = function(sound) self:noise(n, sound) end -- without a message
 	room.solve = function(at) -- at: where the key shows up, seen from the middle of the room
 		local home = shell.cf * C(at + V(0, 3, 0))
 		self.keys[n] = { root = self.escape.world.item(shell.model, "Key", home, tostring(n)), home = home, kind = "Key", lock = n }

@@ -216,7 +216,7 @@ function Kitchen:throw(player, thing, now)
 	if #self.load < NEED then
 		self.room.say(`{#self.load} of {NEED} are in the pot`, "splash")
 	else
-		self.room.say("Bubble, bubble...", "splash")
+		self.room.say("Bubble, bubble...", "brew")
 		self.answerAt, self.steam.Rate = now + BREW, 40
 	end
 end

@@ -118,7 +118,7 @@ function Portraits:pick(i, now)
 	p.ring.Color, p.ring.Material = GHOST, NEON
 	if self.round < ROUNDS then
 		self.nextAt = now + CHEER
-		self.room.say(`Found it! {self.round} of {ROUNDS}`)
+		self.room.say(`Found it! {self.round} of {ROUNDS}`, "giggle")
 		return
 	end
 	self.solved = true

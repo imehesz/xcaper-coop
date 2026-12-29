@@ -158,7 +158,7 @@ function Candles:step(now, players)
 			self.wind = self.room.rng:NextInteger(0, 1) == 0 and -1 or 1
 			self.till = now + WARN
 			self:show("warn")
-			self.room.say(`Wind from the {self.wind == 1 and "left" or "right"}! Hide on the blue floor!`, "tick")
+			self.room.say(`Wind from the {self.wind == 1 and "left" or "right"}! Hide on the blue floor!`, "wind")
 		elseif self.state == "warn" then
 			self.till = now + BLOW
 			self:show("blow")

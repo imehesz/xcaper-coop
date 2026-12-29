@@ -162,7 +162,7 @@ function Library:push(case, way)
 	case.c += way * case.dc
 	case.r += way * case.dr
 	self:slide(case, 0.28)
-	self.room.say(nil)
+	self.room.say(nil, "creak")
 	self:tell()
 	if case.id ~= "A" or case.c < N - 1 then return end
 	self.solved = true

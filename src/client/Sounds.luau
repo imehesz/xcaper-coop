@@ -142,7 +142,6 @@ local function effects()
 	local function on(attribute, react) player:GetAttributeChangedSignal(attribute):Connect(function() react(player:GetAttribute(attribute)) end) end
 	on("Carry", function(kind) if kind then play("pickup") end end)
 	on("Room", function(n) if player:GetAttribute("Lab") then play("enter", n and 1 or 0.85) end end)
-	on("Hint", function(n) if n then play("hint") end end)
 	on("Pad", function(id) if id then play("step") end end)
 	on("PadFull", function(id) if id then play("bad") end end)
 

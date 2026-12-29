@@ -51,7 +51,6 @@ function LabUi.start()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 	resize()
 	local hint = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 60), Size = UDim2.new(0.9, 0, 0, 26) }, gui, 2)
-	local help = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 86), Size = UDim2.new(0.9, 0, 0, 50), TextSize = 20, TextColor3 = Color3.fromRGB(255, 225, 110), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top }, gui, 2)
 	local news = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.27), Size = UDim2.new(0.9, 0, 0, 44), TextSize = 32, TextColor3 = Color3.fromRGB(255, 225, 110) }, gui, 3)
 	local big = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(1, 0, 0, 150), TextSize = 130 }, gui, 5)
 
@@ -101,7 +100,6 @@ function LabUi.start()
 		local n = player:GetAttribute("Room")
 		local waiting = lab:GetAttribute("Waiting")
 		local room = n and lab:FindFirstChild("Room" .. n)
-		help.Text = n and player:GetAttribute("Hint") == n and config.Rooms[n].Hint or ""
 		if player:GetAttribute("Carry") == "Key" then
 			hint.Text = n and words.Out or words.Deliver
 		elseif n then
@@ -120,7 +118,7 @@ function LabUi.start()
 		card.Visible = finish ~= nil
 		if finish then
 			time.Text, won.Text = LabView.clock(finish), words.Won
-			hint.Text, news.Text, help.Text = "", "", ""
+			hint.Text, news.Text = "", ""
 		end
 		local sure = os.clock() < sureUntil
 		back.Text, back.BackgroundColor3 = sure and "Tap to leave" or "Back to lobby", sure and Color3.fromRGB(190, 50, 60) or INK

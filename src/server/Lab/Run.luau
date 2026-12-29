@@ -70,9 +70,9 @@ local ESCAPES = {
 			require(script.Parent.Toys.Sorting),
 			require(script.Parent.Toys.Paint),
 			require(script.Parent.Toys.Claw),
-			require(script.Parent.Toys.Empty),
-			require(script.Parent.Toys.Empty),
-			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Gift),
+			require(script.Parent.Toys.Gears),
+			require(script.Parent.Toys.Marbles),
 			require(script.Parent.Toys.Empty),
 			require(script.Parent.Toys.Empty),
 			require(script.Parent.Toys.Empty),
@@ -220,14 +220,11 @@ function Run:closeButtons(n)
 	end
 end
 
--- Somebody pressed the help button. Everybody in that room sees the hint until they walk out.
--- The first time costs the team time; after that the hint of this room is free.
+-- Somebody pressed the help button; their own screen shows the hint (see HelpButton).
+-- The first time costs the team time; after that the hint of this room is free for everybody.
 function Run:help(player, n)
 	local state, prompt = self.players[player], self.world.rooms[n].help
 	if self.state ~= "running" or not state or state.room ~= n or not prompt.Enabled then return end
-	for other, otherState in self.players do
-		if otherState.room == n then other:SetAttribute("Hint", n) end
-	end
 	if prompt:GetAttribute("Paid") then return end
 	prompt:SetAttribute("Paid", true)
 	self.model:SetAttribute("Penalty", (self.model:GetAttribute("Penalty") or 0) + SETTINGS.HelpCost)
@@ -240,7 +237,6 @@ function Run:arrive(player)
 	if not root then return end
 	state.room = nil
 	player:SetAttribute("Room", nil)
-	player:SetAttribute("Hint", nil)
 	self:move(player, self.world.at * C((state.spot - 2.5) * 6, 3.2, 26))
 	root.Anchored = self.state == "countin"
 	if self.config.Helmets then Helmet.wear(player.Character) end
@@ -291,7 +287,6 @@ function Run:step(now)
 				local portal = self.world.portals[state.room]
 				state.room = nil
 				player:SetAttribute("Room", nil)
-				player:SetAttribute("Hint", nil)
 				self:move(player, portal * C(self.rng:NextNumber(-2, 2), 3.2, 9) * A(0, math.pi, 0))
 			else
 				local at = shell.cf:PointToObjectSpace(root.Position)
@@ -395,7 +390,7 @@ function Run:leave(player)
 	if byPlayer[player] ~= self then return end
 	self.items:release(player)
 	self.players[player], byPlayer[player] = nil, nil
-	for _, name in { "Lab", "Room", "Hint", "Carry" } do player:SetAttribute(name, nil) end
+	for _, name in { "Lab", "Room", "Carry" } do player:SetAttribute(name, nil) end
 	Helmet.off(player.Character)
 	local root = rootOf(player)
 	if root and player.Parent then

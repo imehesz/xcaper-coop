@@ -5,7 +5,28 @@ local shown = setmetatable({}, { __mode = "k" }) -- [part] = where it was drawn 
 local last = 0
 local RED, GREEN = Color3.fromRGB(222, 74, 58), Color3.fromRGB(60, 200, 80)
 
+-- Shapes that are carried do not turn with whoever carries them: you see how they will lie in the box.
+local function steady(room)
+	local pieces = room:FindFirstChild("Pieces")
+	for _, p in pieces and pieces:GetChildren() or {} do
+		local weld = p:FindFirstChild("Carry")
+		if weld and weld.Part0 then weld.C0 = CFrame.new(0, 4.4, 0) * weld.Part0.CFrame.Rotation:Inverse() * room:GetPivot().Rotation end
+	end
+end
+
+-- What is inside a marble turns as far as the marble rolled.
+local function roll(p, way)
+	local core = p:FindFirstChild("Core")
+	local weld = core and core:FindFirstChild("Roll")
+	local flat = Vector3.new(way.X, 0, way.Z)
+	if not weld or flat.Magnitude < 0.001 then return end
+	local turn = CFrame.fromAxisAngle(Vector3.yAxis:Cross(flat).Unit, way.Magnitude / core:GetAttribute("Ball"))
+	local side = p.CFrame.Rotation
+	weld.C0 = (side:Inverse() * turn * side * weld.C0):Orthonormalize()
+end
+
 function ToyRooms.update(room, t)
+	steady(room)
 	local dt = math.clamp(t - last, 0, 0.1)
 	last = t
 	local movers = room:FindFirstChild("Movers")
@@ -13,9 +34,15 @@ function ToyRooms.update(room, t)
 	local soft = 1 - math.exp(-dt * 22) -- the server's news comes a little late: glide over it
 	for _, p in movers:GetChildren() do
 		local cf = Motion.at(p, t)
-		if not cf then continue end
+		if not cf then
+			shown[p] = nil
+			continue
+		end
 		local was = shown[p]
-		if was and (was.Position - cf.Position).Magnitude < 5 then cf = was:Lerp(cf, soft) end
+		if was and (was.Position - cf.Position).Magnitude < 5 then
+			cf = was:Lerp(cf, soft)
+			roll(p, cf.Position - was.Position)
+		end
 		shown[p] = cf
 		p.CFrame = cf
 	end

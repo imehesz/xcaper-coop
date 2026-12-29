@@ -7,6 +7,7 @@ local StationView = require(script.Parent.StationView)
 local TombView = require(script.Parent.TombView)
 local MansionView = require(script.Parent.MansionView)
 local ToyView = require(script.Parent.ToyView)
+local SubView = require(script.Parent.SubView)
 local LabView = {}
 local GREEN = Color3.fromRGB(80, 255, 120)
 
@@ -71,7 +72,7 @@ end
 
 local function setUp(lab)
 	local rooms = LabView.config(lab).Rooms
-	local style = ({ SpaceStation = StationView, PharaohTomb = TombView, HauntedMansion = MansionView, ToyFactory = ToyView })[lab:GetAttribute("Escape")] or { openLock = openLock, openExit = openVault }
+	local style = ({ SpaceStation = StationView, PharaohTomb = TombView, HauntedMansion = MansionView, ToyFactory = ToyView, Submarine = SubView })[lab:GetAttribute("Escape")] or { openLock = openLock, openExit = openVault }
 	local hall = lab:WaitForChild("Hall")
 	hall:WaitForChild("Exit")
 	hall:WaitForChild("Clock"):WaitForChild("SurfaceGui"):WaitForChild("Text")

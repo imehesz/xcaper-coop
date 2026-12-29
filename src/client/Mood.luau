@@ -8,6 +8,7 @@ local MOODS = {
 	PharaohTomb = { Ambient = Color3.fromRGB(100, 82, 112), OutdoorAmbient = Color3.fromRGB(100, 82, 112), Brightness = 0.6, ExposureCompensation = -0.1 },
 	HauntedMansion = { Ambient = Color3.fromRGB(104, 90, 136), OutdoorAmbient = Color3.fromRGB(104, 90, 136), Brightness = 0.5, ExposureCompensation = 0 },
 	ToyFactory = { Ambient = Color3.fromRGB(168, 150, 132), OutdoorAmbient = Color3.fromRGB(168, 150, 132), Brightness = 0.9, ExposureCompensation = 0 },
+	Submarine = { Ambient = Color3.fromRGB(142, 146, 146), OutdoorAmbient = Color3.fromRGB(142, 146, 146), Brightness = 0.8, ExposureCompensation = 0 },
 }
 
 function Mood.start()

@@ -78,6 +78,20 @@ local ESCAPES = {
 			require(script.Parent.Toys.Parade),
 		},
 	},
+	Submarine = {
+		world = require(script.Parent.Sub),
+		logic = {
+			require(script.Parent.Subs.Empty),
+			require(script.Parent.Subs.Empty),
+			require(script.Parent.Subs.Empty),
+			require(script.Parent.Subs.Empty),
+			require(script.Parent.Subs.Empty),
+			require(script.Parent.Subs.Empty),
+			require(script.Parent.Subs.Empty),
+			require(script.Parent.Subs.Empty),
+			require(script.Parent.Subs.Empty),
+		},
+	},
 }
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local SETTINGS = Config.Lab

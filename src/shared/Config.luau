@@ -120,9 +120,9 @@ return {
 				{ Name = "GIFT BOX", Hint = "Stand still on a green spot to put a toy down. Start in the corners, and stand on a toy with empty hands to take it out again", Color = RGB(110, 190, 90), Ready = true },
 				{ Name = "GEAR WORKS", Hint = "Gears that touch have different colors: orange, blue, orange, blue. If a toy gets the wrong color, take a way that is one gear longer or shorter", Color = RGB(230, 140, 60), Ready = true },
 				{ Name = "MARBLE DROP", Hint = "Press GO and watch: into which cup does marble 1 roll? It always takes that way, so put a marble in that color on place 1", Color = RGB(80, 190, 190), Ready = true },
-				{ Name = "TEDDY MACHINE", Hint = "", Color = RGB(240, 130, 170), Ready = true },
-				{ Name = "TRAIN YARD", Hint = "", Color = RGB(160, 120, 220), Ready = true },
-				{ Name = "WIND-UP PARADE", Hint = "", Color = RGB(240, 205, 80), Ready = true },
+				{ Name = "TEDDY MACHINE", Hint = "Paint also covers the hat and the scarf, but only if the teddy already wears them. If they should keep their own color, put them on after the paint", Color = RGB(240, 130, 170), Ready = true },
+				{ Name = "TRAIN YARD", Hint = "Stand by a track to fetch its first wagon, then by another track to send it there. Find the color next to the engine first, and park the others on the side tracks", Color = RGB(160, 120, 220), Ready = true },
+				{ Name = "WIND-UP PARADE", Hint = "Both toys follow the same arrows. You need all four. Start at the flags: from which side can a toy walk straight home?", Color = RGB(240, 205, 80), Ready = true },
 			},
 		},
 		SpaceStation = {

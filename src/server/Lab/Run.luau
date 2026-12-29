@@ -73,9 +73,9 @@ local ESCAPES = {
 			require(script.Parent.Toys.Gift),
 			require(script.Parent.Toys.Gears),
 			require(script.Parent.Toys.Marbles),
-			require(script.Parent.Toys.Empty),
-			require(script.Parent.Toys.Empty),
-			require(script.Parent.Toys.Empty),
+			require(script.Parent.Toys.Teddies),
+			require(script.Parent.Toys.Yard),
+			require(script.Parent.Toys.Parade),
 		},
 	},
 }

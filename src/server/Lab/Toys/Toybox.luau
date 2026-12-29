@@ -64,8 +64,8 @@ local DRAW = {
 	end,
 }
 
-local function draw(p, kind, color, cf, s)
-	cf *= C(0, 0.45 * s, 0) * A(rad(-30), 0, 0)
+local function draw(p, kind, color, cf, s, lean) -- lean: degrees
+	cf *= C(0, 0.45 * s, 0) * A(rad(lean or -30), 0, 0)
 	if DRAW[kind] then DRAW[kind](Build.pen(p, cf, s), color)
 	elseif kind == "Teddy" then Props.face(p, "Teddy", 3.5 * s, cf * C(0, 1.75 * s, 0), { CastShadow = false })
 	else Props.add(p, "Train", 3.1 * s, cf * C(0, 1.55 * s, 0), { CastShadow = false }) end
@@ -82,6 +82,8 @@ function Toybox.still(parent, kind, color, cf, s)
 	draw(m, kind, color, cf, s or 1)
 	return m
 end
+
+Toybox.draw = draw
 
 -- The folder for everything that moves by Motion.
 function Toybox.movers(m)

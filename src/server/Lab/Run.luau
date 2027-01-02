@@ -96,6 +96,7 @@ local ESCAPES = {
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local SETTINGS = Config.Lab
 local TICK = 0.1
+local GIVE_UP = 30 -- errors in one room (about 3 seconds) before its key is given away
 
 local Run = {}
 Run.__index = Run
@@ -127,7 +128,7 @@ function Run.start(team, id)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
 	local self = setmetatable({
 		id = id, crew = {}, names = {}, -- user ids of everybody who started, and [user id] = name
-		escape = escape, config = Config.Escapes[id], slot = slot, model = model, items = Items.new(), players = {}, rooms = {}, keys = {}, locks = {}, connections = {},
+		escape = escape, config = Config.Escapes[id], slot = slot, model = model, items = Items.new(), players = {}, rooms = {}, fails = {}, solves = {}, keys = {}, locks = {}, connections = {},
 		rng = Random.new(), startAt = workspace:GetServerTimeNow() + SETTINGS.CountIn, state = "countin",
 	}, Run)
 	self.world = escape.world.build(model, C(1500 + (slot - 1) * 700, 0, 0))
@@ -185,7 +186,19 @@ function Run:fill(n)
 		return self.keys[n]
 	end
 	room.back = function(player) self:enter(player, n) end -- to the door, for whoever fell
+	self.fails[n], self.solves[n] = 0, room.solve
 	self.rooms[n] = self.escape.logic[n].new(room)
+end
+
+-- The puzzle in room n ran into an error. The other rooms play on; if this one keeps failing,
+-- its key shows up by the door, so the team can still get out.
+function Run:broken(n, why)
+	self.fails[n] += 1
+	if self.fails[n] == 1 then warn(`{self.id} room {n} ({self.config.Rooms[n].Name}): {why}`) end
+	if self.fails[n] ~= GIVE_UP or self.keys[n] then return end
+	local shell = self.world.rooms[n]
+	local at = shell.cf:PointToObjectSpace((shell.door * C(0, 0, 10)).Position)
+	self.solves[n](V(at.X, 0, at.Z))
 end
 
 -- Somebody confirmed "start this room over": same puzzle, from the beginning. Everybody in it goes back to the door.
@@ -323,7 +336,10 @@ function Run:step(now)
 	end
 
 	for n, logic in self.rooms do
-		if self.state == "running" then logic:step(now, inside[n]) end
+		if self.state == "running" then
+			local ok, why = pcall(logic.step, logic, now, inside[n])
+			if not ok then self:broken(n, why) end
+		end
 		self.model.Hall["Door" .. n]:SetAttribute("Inside", #inside[n])
 		local key = self.keys[n]
 		if key and not key.holder and not self.locks[n] then

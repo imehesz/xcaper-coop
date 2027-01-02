@@ -14,11 +14,12 @@ local boards, order = {}, {} -- boards[door][kind] = { rows = { { key, ms } }, .
 local names = {} -- [userId] = display name
 local saving = 0
 
--- "User_12" or "Team_12_34": the same people always share one key, so a team is on the list once, with its best time.
+-- "User_12" or "T_12_34": the same people always share one key, so a team is on the list once, with its best time.
+-- Keys may have 50 characters at most: "T_" leaves room for four user ids of 11 digits.
 local function keyOf(userIds)
 	local ids = table.clone(userIds)
 	table.sort(ids)
-	return (#ids == 1 and "User_" or "Team_") .. table.concat(ids, "_")
+	return (#ids == 1 and "User_" or "T_") .. table.concat(ids, "_")
 end
 
 local function idsOf(key)

@@ -130,6 +130,7 @@ function Run.start(team, id)
 		id = id, crew = {}, names = {}, -- user ids of everybody who started, and [user id] = name
 		escape = escape, config = Config.Escapes[id], slot = slot, model = model, items = Items.new(), players = {}, rooms = {}, fails = {}, solves = {}, keys = {}, locks = {}, connections = {},
 		rng = Random.new(), startAt = workspace:GetServerTimeNow() + SETTINGS.CountIn, state = "countin",
+		timeUsed = 0, timeHeld = 0,
 	}, Run)
 	self.world = escape.world.build(model, C(1500 + (slot - 1) * 700, 0, 0))
 	for n, shell in self.world.rooms do
@@ -257,6 +258,34 @@ function Run:help(player, n)
 	prompt:SetAttribute("Paid", true)
 	self.model:SetAttribute("Penalty", (self.model:GetAttribute("Penalty") or 0) + SETTINGS.HelpCost)
 	self:news(`{player.DisplayName} asked for help: +{SETTINGS.HelpCost} seconds`)
+end
+
+-- Time items (see TimeItems). The whole team shares the limit. Saving takes a moment, so a use is
+-- first held, then spent or dropped.
+function Run:timeTaken() return self.state == "done" and 0 or self.timeUsed + self.timeHeld end
+
+function Run:timeAllowed()
+	return (self.state == "running" or self.state == "open") and self.timeUsed + self.timeHeld < Config.TimeItem.Max
+end
+
+function Run:holdTime()
+	local seconds = Config.TimeItem.Seconds
+	local clock = workspace:GetServerTimeNow() - self.startAt + (self.model:GetAttribute("Penalty") or 0)
+	if not self:timeAllowed() or clock < (self.timeHeld + 1) * seconds then return false end -- never below zero
+	self.timeHeld += 1
+	return true
+end
+
+function Run:dropTime() self.timeHeld -= 1 end
+
+function Run:spendTime(player)
+	self.timeHeld -= 1
+	if self.state ~= "running" and self.state ~= "open" then return false end
+	self.timeUsed += 1
+	self.model:SetAttribute("Penalty", (self.model:GetAttribute("Penalty") or 0) - Config.TimeItem.Seconds)
+	self.model:SetAttribute("TimeUsed", self.timeUsed)
+	self:news(`{player.DisplayName} turned back the clock: -{Config.TimeItem.Seconds} seconds!`)
+	return true
 end
 
 -- Put a player in the hall (first arrival, or after a respawn).

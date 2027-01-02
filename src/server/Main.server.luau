@@ -4,6 +4,7 @@ local Pads = require(script.Parent.Pads)
 local Records = require(script.Parent.Records)
 local Run = require(script.Parent.Lab.Run)
 require(script.Parent.SoundSettings).start()
+require(script.Parent.TimeItems).start()
 
 -- What players can ask for during a run: "Back to lobby" and "start this room over".
 for name, method in { LeaveRun = "leave", ResetRoom = "reset" } do

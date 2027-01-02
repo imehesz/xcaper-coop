@@ -105,6 +105,7 @@ local function hearLab(lab, links)
 	table.insert(links, lab.AttributeChanged:Connect(function(name)
 		if name:match("^Lock%d") then play("lock")
 		elseif name == "Open" then task.delay(0.5, play, "door")
+		elseif name == "TimeUsed" then play("go")
 		elseif name == "Time" then play("win") end
 	end))
 	local function add(child)
@@ -148,8 +149,9 @@ local function effects()
 	local function button(b)
 		if b:IsA("GuiButton") and b.Name ~= "Help" then b.Activated:Connect(function() play("click") end) end
 	end
-	for _, name in { "LabUi", "SoundUi" } do
-		local gui = player.PlayerGui:WaitForChild(name)
+	for _, name in { "LabUi", "SoundUi", "TimeUi" } do
+		local gui = player.PlayerGui:FindFirstChild(name)
+		if not gui then continue end -- TimeUi: nothing for sale yet
 		for _, b in gui:GetDescendants() do button(b) end
 		gui.DescendantAdded:Connect(button)
 	end

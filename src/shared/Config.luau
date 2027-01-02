@@ -24,6 +24,13 @@ return {
 		HelpCost = 30, -- seconds added to the clock for one room's hint
 		ReturnAfter = 12, -- seconds on the finish card before going back to the lobby
 	},
+	-- Sold for Robux: takes seconds off the clock. Id = the developer product; 0 = not for sale yet (free in Studio).
+	TimeItem = {
+		Id = 3759069949,
+		Price = 15, -- only shown until Roblox tells the real price
+		Seconds = 15,
+		Max = 3, -- per run, for the whole team together; also the most one player can hold
+	},
 	Records = {
 		Top = 25, -- places on each screen above a door
 		Refresh = 15, -- seconds between looking up one list and the next (records from other servers)

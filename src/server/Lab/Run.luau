@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Shared = game.ReplicatedStorage.Shared
 local Config = require(Shared.Config)
+local Vote = require(Shared.Vote)
 local Records = require(script.Parent.Parent.Records)
 local Items = require(script.Parent.Items)
 local Helmet = require(script.Parent.Helmet)
@@ -130,7 +131,7 @@ function Run.start(team, id)
 		id = id, crew = {}, names = {}, -- user ids of everybody who started, and [user id] = name
 		escape = escape, config = Config.Escapes[id], slot = slot, model = model, items = Items.new(), players = {}, rooms = {}, fails = {}, solves = {}, keys = {}, locks = {}, connections = {},
 		rng = Random.new(), startAt = workspace:GetServerTimeNow() + SETTINGS.CountIn, state = "countin",
-		timeUsed = 0, timeHeld = 0,
+		timeUsed = 0, timeHeld = 0, voteAfter = 0,
 	}, Run)
 	self.world = escape.world.build(model, C(1500 + (slot - 1) * 700, 0, 0))
 	for n, shell in self.world.rooms do
@@ -318,6 +319,8 @@ end
 
 function Run:step(now)
 	if next(self.players) == nil then return self:close() end
+	if self.vote then self:countVote() end -- the time may be up
+	if self.state == "gone" then return end
 	if self.state == "countin" then
 		if now < self.startAt then return end
 		self.state = "running"
@@ -445,23 +448,69 @@ function Run:useKey(player, key)
 	if blocker then blocker.CanCollide = false end
 end
 
--- One player goes back to the lobby; the rest play on.
+-- "Back to lobby": what = "ask", or "yes" / "no" to a teammate who asked. The team goes back together.
+function Run:leaving(player, what)
+	local now = workspace:GetServerTimeNow()
+	if not self.players[player] then return end
+	if self.state == "done" then
+		if what == "ask" then self:leave(player) end -- it is over, nobody needs to agree
+		return
+	end
+	if what == "ask" and not self.vote then
+		local alone = next(self.players, next(self.players)) == nil
+		if not alone and now < self.voteAfter then return end
+		self.vote = Vote.new(player, now + SETTINGS.VoteTime)
+		player:SetAttribute("Vote", true)
+		self.model:SetAttribute("VoteById", player.UserId)
+		self.model:SetAttribute("VoteEnds", self.vote.endsAt)
+	elseif self.vote and (what == "ask" or what == "yes" or what == "no") then
+		if self.vote:answer(player, what ~= "no") then player:SetAttribute("Vote", what ~= "no") end
+	else
+		return
+	end
+	self:countVote()
+end
+
+function Run:countVote()
+	local now = workspace:GetServerTimeNow()
+	local result, yes, need = self.vote:count(self.players, now)
+	if result == "go" then return self:close() end
+	if result == "stay" or self.state == "done" then
+		self:endVote()
+		self.voteAfter = now + SETTINGS.VoteAgain
+		self.model:SetAttribute("VoteAfter", self.voteAfter)
+		if self.state ~= "done" then self:news("The team stays. Keep going!") end
+		return
+	end
+	self.model:SetAttribute("VoteYes", yes)
+	self.model:SetAttribute("VoteNeed", need)
+	self.model:SetAttribute("VoteBy", self.names[self.vote.asker.UserId]) -- last: this one opens the window
+end
+
+function Run:endVote()
+	self.vote = nil
+	self.model:SetAttribute("VoteBy", nil)
+	for player in self.players do player:SetAttribute("Vote", nil) end
+end
+
+-- One player is gone: disconnected, or everybody is going back.
 function Run:leave(player)
 	if byPlayer[player] ~= self then return end
 	self.items:release(player)
 	self.players[player], byPlayer[player] = nil, nil
-	for _, name in { "Lab", "Room", "Carry" } do player:SetAttribute(name, nil) end
+	for _, name in { "Lab", "Room", "Carry", "Vote" } do player:SetAttribute(name, nil) end
 	Helmet.off(player.Character)
 	local root = rootOf(player)
 	if root and player.Parent then
 		root.Anchored = false
 		player.Character:PivotTo(C(self.rng:NextNumber(-8, 8), 4, 64))
 	end
+	if self.vote and next(self.players) then self:countVote() end -- fewer players, so fewer yeses needed
 end
 
 function Run:close()
 	if self.state == "gone" then return end
-	self.state = "gone"
+	self.state, self.vote = "gone", nil
 	for player in table.clone(self.players) do self:leave(player) end
 	for _, c in self.connections do c:Disconnect() end
 	slots[self.slot] = nil

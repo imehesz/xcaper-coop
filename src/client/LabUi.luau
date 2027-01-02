@@ -2,6 +2,7 @@
 local RunService = game:GetService("RunService")
 local LabView = require(script.Parent.LabView)
 local HelpButton = require(script.Parent.HelpButton)
+local LeaveUi = require(script.Parent.LeaveUi)
 local player = game:GetService("Players").LocalPlayer
 local LabUi = {}
 local INK, PALE, CYAN, GREEN, RED = Color3.fromRGB(12, 18, 36), Color3.fromRGB(233, 247, 255), Color3.fromRGB(70, 225, 255), Color3.fromRGB(80, 255, 120), Color3.fromRGB(255, 90, 90)
@@ -54,18 +55,7 @@ function LabUi.start()
 	local news = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.27), Size = UDim2.new(0.9, 0, 0, 44), TextSize = 32, TextColor3 = Color3.fromRGB(255, 225, 110) }, gui, 3)
 	local big = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(1, 0, 0, 150), TextSize = 130 }, gui, 5)
 
-	local back = make("TextButton", { Name = "Back", AnchorPoint = Vector2.new(0, 0), Position = UDim2.new(0, 12, 0, 8), Size = UDim2.fromOffset(142, 44), BackgroundColor3 = INK, BackgroundTransparency = 0.12, FontFace = FONT, TextColor3 = PALE, TextSize = 18, Text = "Back to lobby" }, gui)
-	round(back, 14)
-	local sureUntil = 0
-	back.Activated:Connect(function()
-		if os.clock() < sureUntil then
-			sureUntil = 0
-			game.ReplicatedStorage.LeaveRun:FireServer()
-		else
-			sureUntil = os.clock() + 3
-		end
-	end)
-
+	LeaveUi.start(gui)
 	HelpButton.start(gui)
 
 	local card = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(380, 190), BackgroundColor3 = INK, BackgroundTransparency = 0.08, Visible = false }, gui)
@@ -120,8 +110,6 @@ function LabUi.start()
 			time.Text, won.Text = LabView.clock(finish), words.Won
 			hint.Text, news.Text = "", ""
 		end
-		local sure = os.clock() < sureUntil
-		back.Text, back.BackgroundColor3 = sure and "Tap to leave" or "Back to lobby", sure and Color3.fromRGB(190, 50, 60) or INK
 	end)
 end
 

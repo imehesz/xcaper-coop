@@ -7,13 +7,13 @@ require(script.Parent.SoundSettings).start()
 require(script.Parent.TimeItems).start()
 
 -- What players can ask for during a run: "Back to lobby" and "start this room over".
-for name, method in { LeaveRun = "leave", ResetRoom = "reset" } do
+for name, method in { LeaveRun = "leaving", ResetRoom = "reset" } do
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = name
 	remote.Parent = game.ReplicatedStorage
-	remote.OnServerEvent:Connect(function(player)
+	remote.OnServerEvent:Connect(function(player, what)
 		local run = Run.of(player)
-		if run then run[method](run, player) end
+		if run then run[method](run, player, what) end
 	end)
 end
 

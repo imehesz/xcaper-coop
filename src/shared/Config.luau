@@ -22,6 +22,8 @@ return {
 		CountIn = 4, -- seconds between arriving and the clock starting
 		StragglerWait = 20, -- the clock stops this long after the first one out, at the latest
 		HelpCost = 30, -- seconds added to the clock for one room's hint
+		VoteTime = 20, -- seconds the team has to answer "back to the lobby?"
+		VoteAgain = 15, -- seconds until somebody can ask again after a no
 		ReturnAfter = 12, -- seconds on the finish card before going back to the lobby
 	},
 	-- Sold for Robux: takes seconds off the clock. Id = the developer product; 0 = not for sale yet (free in Studio).
